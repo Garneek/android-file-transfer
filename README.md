@@ -19,36 +19,8 @@ Aplikacja służąca do bezprzewodowego transferu plików przez HTTP. Umożliwia
 - Dane katalogów i serwerów przechowywane w bazie danych
 - Miniaturki i fragmenty plików przechowywane na dysku w przestrzeni cache aplikacji
 
-### Ekrany
-Widok główny, lista serwerów. Pozwala na wybranie widoku dostępnych plików serwera oraz dodanie nowego serwera. Pozwala na szybkie wgranie plików z danego katalogu do domyślnego serwera.
-
-![Main view](resources/mockup/Main%20view.png)
-
-Dodawanie nowego serwera. 
-
-![New server view](resources/mockup/New%20server%20view.png)
-
-Widok serwera. Wyświetla pliki dostępne do pobrania i umożliwia przejście do uploadu plików i edycji ustawień
-
-![Server view](resources/mockup/Server%20view.png)
-
-Widok wgrywania plików. Pozwala dodać pliki do kolejki przegrywania z menu wyboru plików, oraz za pomocą aparatu. 
-
-![Upload view](resources/mockup/Upload%20view.png)
-
-Ustawienia serwera. Zmiana ustawień istniejącego serwera
-
-![Server settings view](resources/mockup/Server%20settings%20view.png)
-
-Widok transferu. Podgląd, pauza i odwołanie transferu
-
-![Transfer view](resources/mockup/Transfer%20view.png)
-
-Ustawienia globalne
-
-![Settings view](resources/mockup/Settings%20view.png)
-
-[Kod źródłowy](app/src/main/java/com/plat/osmium)
-[Model danych](DATA.md)
-[Projekt w Figmie](https://www.figma.com/design/srLpykh4LJWcoB33OThP62/Osmium-mockup-1)
-[Screenshoty mockupów](resources/mockup)
+[Kod źródłowy](app/src/main/java/com/plat/osmium)  
+[Model danych](DATA.md)  
+[Viewmodele](VIEWMODELS.md)  
+[Projekt w Figmie](https://www.figma.com/design/srLpykh4LJWcoB33OThP62/Osmium-mockup-1)  
+[Screenshoty mockupów](resources/mockup)  
