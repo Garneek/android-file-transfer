@@ -126,21 +126,3 @@ class ManageServerViewModel(
     ViewModelProvider.Factory
 }
 ```
-
-```kotlin
-class ServerDetailsViewModel(serverId: Int, private val repository: OsmiumRepository) : ViewModel() {
-  val server: Flow<Server?> = repository.flowServerById(serverId)
-  val files: Flow<List<db.File>?> = repository.filesList(serverId)
-
-  private val _filters: MutableStateFlow<List<Pair<String, Boolean>>> = MutableStateFlow(/**/)
-  val filters: StateFlow<List<Pair<String, Boolean>>> = _filters.asStateFlow()
-
-  private val _listView: MutableStateFlow<Boolean> = MutableStateFlow(false)
-  val listView: StateFlow<Boolean> = _listView.asStateFlow()
-
-  
-
-
-  class Factory(private val repository: OsmiumRepository, private val serverId: Int) : ViewModelProvider.Factory
-}
-```
