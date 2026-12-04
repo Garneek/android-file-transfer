@@ -20,7 +20,7 @@ interface ServerDao {
   suspend fun byId(serverId: Int): Server?
 
   @Query("SELECT * FROM server WHERE id = :serverId")
-   fun flowById(serverId: Int): Flow<Server?>
+  fun flowById(serverId: Int): Flow<Server?>
 
   @Update
   suspend fun update(server: Server)

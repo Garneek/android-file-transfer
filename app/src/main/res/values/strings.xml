@@ -79,5 +79,9 @@
     <string name="edit_server_header">Edit server</string>
     <string name="dialog_delete_confirm_title">Confirm deletion</string>
     <string name="dialog_delete_confirm_text">You are about to delete the server data. Please confirm</string>
+    <string name="dialog_directory_edit_title">Edit directory</string>
+    <string name="dialog_directory_edit_server_label">Server</string>
+    <string name="dialog_directory_edit_dir_label">Directory</string>
+    <string name="dialog_directory_edit_server_title">Choose server</string>
 
 </resources>

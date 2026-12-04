@@ -1,24 +1,35 @@
 package com.plat.osmium.domain
 
+import androidx.compose.foundation.text.input.TextFieldState
+import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.asLiveData
 import androidx.lifecycle.viewModelScope
 import com.plat.osmium.db.Directory
 import com.plat.osmium.db.OsmiumRepository
+import com.plat.osmium.db.Server
+import com.plat.osmium.utils.formatPath
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import java.io.File
+
 class DirectoriesListViewModel(private val repository: OsmiumRepository) : ViewModel() {
   val directories: Flow<List<Directory>> = repository.allDirs
+  val servers: Flow<List<Server>> = repository.allServers
+
+  val directoryTfState: TextFieldState = TextFieldState()
+  val serverTfState: TextFieldState = TextFieldState()
 
   enum class ManagementDialogState {
     Start,
     Edit,
+    EditDirectory,
+    EditServer,
     ConfirmDelete,
-    ConfirmEdit,
     Closed,
   }
 
@@ -29,8 +40,16 @@ class DirectoriesListViewModel(private val repository: OsmiumRepository) : ViewM
   private val _dialogEntry: MutableStateFlow<Directory?> = MutableStateFlow(null)
   val dialogEntry: StateFlow<Directory?> = _dialogEntry.asStateFlow()
 
-  fun setDialogEntry(dir: Directory) {
+  fun setDialogEntry(dir: Directory) = viewModelScope.launch {
     _dialogEntry.value = dir
+    directoryTfState.setTextAndPlaceCursorAtEnd(dir.path.formatPath())
+    val sid: Int? = dir.serverId
+    var text: String? = null
+    if (sid != null) { // NULLS HERE ?????
+      val server = repository.serverById(sid)
+      text = server?.name
+    }
+    serverTfState.setTextAndPlaceCursorAtEnd(text ?: "None")
   }
 
   fun setDialogState(state: ManagementDialogState) {
@@ -49,13 +68,13 @@ class DirectoriesListViewModel(private val repository: OsmiumRepository) : ViewM
   fun updateDirectory(directory: File? = null, serverId: Int? = null) = viewModelScope.launch {
     val dr = dialogEntry.value
     if (dr != null) {
-      repository.updateDir(
-        Directory(
-          id = dr.id,
-          path = directory?.path ?: dr.path,
-          serverId = serverId ?: dr.serverId,
-        )
+      val dir = Directory(
+        id = dr.id,
+        path = directory?.path ?: dr.path,
+        serverId = serverId ?: dr.serverId,
       )
+      repository.updateDir(dir)
+      setDialogEntry(dir)
     }
   }
 
