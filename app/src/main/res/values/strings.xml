@@ -86,5 +86,7 @@
     <string name="servers">Servers</string>
     <string name="none">None</string>
     <string name="dialog_directory_add_title">Add directory</string>
+    <string name="supporting_server_offline_since">"Offline. Last seen  "</string>
+    <string name="ago">ago</string>
 
 </resources>

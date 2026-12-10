@@ -2,7 +2,9 @@
 
 package com.plat.osmium.ui
 
+import android.icu.util.Calendar
 import android.os.Build
+import androidx.annotation.RequiresApi
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Spacer
@@ -40,7 +42,9 @@ import com.plat.osmium.ui.components.SectionHeader
 import com.plat.osmium.ui.components.hapticClick
 import com.plat.osmium.ui.components.hapticConfirm
 import com.plat.osmium.utils.defaultDir
+import com.plat.osmium.utils.formatTimeSeconds
 import com.plat.osmium.utils.pathFormatter
+import java.time.LocalDate
 import kotlin.random.Random
 
 
@@ -142,7 +146,11 @@ fun ServerListEntry(
   modifier: Modifier = Modifier,
   onLongClick: () -> Unit = {},
 ) {
-  val isOnline = false
+  val dateNow = Calendar.getInstance().time.time
+  val lastPing = serverData.lastPing?.time ?: 0
+  val secondsSince = dateNow - lastPing
+
+  val isOnline = secondsSince < 60
 
   ListItem(
     elevation = ListItemDefaults.elevation(2.dp),
@@ -166,9 +174,13 @@ fun ServerListEntry(
     },
     supportingContent = {
       Text(
-        if (isOnline) stringResource(R.string.supporting_server_online) else stringResource(
-          R.string.supporting_server_offline
-        ),
+        if (isOnline) stringResource(R.string.supporting_server_online)
+        else if (secondsSince >= 60 * 60 * 24 * 365)
+          stringResource(R.string.supporting_server_offline)
+        else stringResource(R.string.supporting_server_offline_since)
+                + secondsSince.formatTimeSeconds()
+                + " "
+                + stringResource(R.string.ago),
         maxLines = 1,
         style = MaterialTheme.typography.bodyMedium,
       )
