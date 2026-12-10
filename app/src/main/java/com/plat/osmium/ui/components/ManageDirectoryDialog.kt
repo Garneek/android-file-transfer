@@ -98,6 +98,7 @@ fun ManageDirectoryDialog(
           enter = fadeIn(),
           exit = fadeOut(),
         ) {
+          val editing = directoryViewModel.dialogType.collectAsState().value == DirectoriesListViewModel.DialogType.Edit
           EditDialog(
             dirState = directoryViewModel.directoryTfState,
             serverState = directoryViewModel.serverTfState,
@@ -105,7 +106,12 @@ fun ManageDirectoryDialog(
             onEditServer = {
               directoryViewModel.setDialogState(DirectoriesListViewModel.ManagementDialogState.EditServer)
             },
-            onDismissRequest = onDismissRequest
+            onConfirm = {
+              if (!editing) directoryViewModel.saveDirectory()
+              onDismissRequest()
+            },
+            canConfirm = directoryViewModel.dialogEntry.collectAsState().value?.serverId != null || editing,
+            editing = editing,
           )
         }
         AnimatedVisibility(
@@ -182,7 +188,7 @@ private fun ChooseServer(
       }
       items(serverList.size) { idx ->
         ListItem(
-          onClick = hapticConfirm {onPicked(idx)},
+          onClick = hapticConfirm {onPicked(serverList[idx].id)},
           elevation = ListItemDefaults.elevation(2.dp),
           verticalAlignment = Alignment.CenterVertically,
           modifier = Modifier.padding(horizontal = 16.dp),
@@ -244,7 +250,9 @@ private fun EditDialog(
   serverState: TextFieldState,
   onEditDirectory: () -> Unit,
   onEditServer: () -> Unit,
-  onDismissRequest: () -> Unit,
+  onConfirm: () -> Unit,
+  editing: Boolean = true,
+  canConfirm: Boolean = true,
 ) {
   Column(
     modifier = Modifier
@@ -253,7 +261,10 @@ private fun EditDialog(
   ) {
     Column() {
       Text(
-        stringResource(R.string.dialog_directory_edit_title),
+        stringResource(
+          if (editing) R.string.dialog_directory_edit_title
+          else R.string.dialog_directory_add_title
+        ),
         style = MaterialTheme.typography.titleLarge,
         modifier = Modifier.padding(16.dp)
       )
@@ -306,7 +317,7 @@ private fun EditDialog(
         .padding(horizontal = 8.dp, vertical = 4.dp),
       horizontalArrangement = Arrangement.End
     ) {
-      TextButton(onClick = hapticClick(onDismissRequest)) {
+      TextButton(onClick = hapticClick(onConfirm), enabled = canConfirm) {
         Text(
           stringResource(R.string.confirm),
           maxLines = 1

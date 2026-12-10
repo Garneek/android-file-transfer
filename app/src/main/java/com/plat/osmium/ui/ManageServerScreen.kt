@@ -39,6 +39,7 @@ import com.plat.osmium.R
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.plat.osmium.OsmiumApplication
 import com.plat.osmium.domain.ManageServerViewModel
 import com.plat.osmium.domain.FilePickerViewModel
 import com.plat.osmium.ui.components.ConfirmDeletionDialog
@@ -47,15 +48,12 @@ import com.plat.osmium.ui.components.FilePicker
 import com.plat.osmium.ui.components.OsmiumTopBar
 import com.plat.osmium.ui.components.hapticClick
 import com.plat.osmium.ui.components.hapticConfirm
-import com.plat.osmium.utils.Common
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun ManageServerScreen(
   modifier: Modifier = Modifier,
-  manageServerViewModel: ManageServerViewModel = viewModel(
-    factory = ManageServerViewModel.Factory(Common.application.repository)
-  ),
+  manageServerViewModel: ManageServerViewModel = viewModel(),
   canNavBack: Boolean = true,
   navBack: () -> Unit = {},
   navHome: () -> Unit = {},

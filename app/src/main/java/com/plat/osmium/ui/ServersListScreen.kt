@@ -29,6 +29,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.plat.osmium.R
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
+import com.plat.osmium.OsmiumApplication
 import com.plat.osmium.db.Directory
 import com.plat.osmium.db.Server
 import com.plat.osmium.domain.DirectoriesListViewModel
@@ -38,7 +39,6 @@ import com.plat.osmium.ui.components.OsmiumTopBar
 import com.plat.osmium.ui.components.SectionHeader
 import com.plat.osmium.ui.components.hapticClick
 import com.plat.osmium.ui.components.hapticConfirm
-import com.plat.osmium.utils.Common
 import com.plat.osmium.utils.defaultDir
 import com.plat.osmium.utils.pathFormatter
 import kotlin.random.Random
@@ -47,19 +47,15 @@ import kotlin.random.Random
 @Composable
 fun ServersListScreen(
   modifier: Modifier = Modifier,
-  serversViewModel: ServersListServersViewModel = viewModel(
-    factory = ServersListServersViewModel.Factory(Common.application.repository)
-  ),
-  directoriesViewModel: DirectoriesListViewModel =
-    viewModel(
-      factory = DirectoriesListViewModel.Factory(Common.application.repository)
-    ),
+  serversViewModel: ServersListServersViewModel = viewModel(),
+  directoriesViewModel: DirectoriesListViewModel = viewModel(),
   canNavBack: Boolean = true,
   navBack: () -> Unit = {},
   navServer: (Int) -> Unit = {},
   navAddServer: () -> Unit = {},
   bottomNavbar: @Composable () -> Unit = {},
 ) {
+  val noneText = stringResource(R.string.none)
   val dialogState = directoriesViewModel.managementDialog.collectAsState().value
   if (dialogState != DirectoriesListViewModel.ManagementDialogState.Closed) {
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
@@ -99,7 +95,7 @@ fun ServersListScreen(
     ) {
       item(key = 9999) {
         SectionHeader(
-          stringResource(R.string.servers_header_text),
+          stringResource(R.string.servers),
           onIconPress = hapticConfirm(navAddServer),
           iconResourceId = R.drawable.icon_add,
         )
@@ -119,12 +115,8 @@ fun ServersListScreen(
         SectionHeader(
           stringResource(R.string.directories_header_text),
           onIconPress = hapticConfirm {
-            directoriesViewModel.addDirectory(
-              Directory(
-                path = defaultDir().path + "/" + Random.nextInt().toString()
-              )
-            )
-          }, // ----------------------------------
+            directoriesViewModel.startAdding(noneText)
+          },
           iconResourceId = R.drawable.icon_add,
         )
       }
@@ -132,10 +124,11 @@ fun ServersListScreen(
         DirectoryListEntry(
           directories[idx],
           onClick = hapticClick {
-            directoriesViewModel.setDialogState(DirectoriesListViewModel.ManagementDialogState.Start)
-            directoriesViewModel.setDialogEntry(directories[idx])
+            directoriesViewModel.startEditing(directories[idx], noneText)
           },
-          onUploadClick = hapticConfirm { directoriesViewModel.uploadFiles(idx) })
+          onUploadClick = hapticConfirm { directoriesViewModel.uploadFiles(idx) },
+          servers = servers,
+        )
         Spacer(Modifier.height(1.dp))
       }
     }
@@ -188,8 +181,11 @@ fun DirectoryListEntry(
   dirData: Directory,
   onClick: () -> Unit,
   onUploadClick: () -> Unit,
-  modifier: Modifier = Modifier
+  servers: List<Server>,
+  modifier: Modifier = Modifier,
 ) {
+  val serverName = servers.find { s -> s.id == dirData.serverId }?.name ?: "Null"
+
   ListItem(
     elevation = ListItemDefaults.elevation(2.dp),
     verticalAlignment = Alignment.CenterVertically,
@@ -209,6 +205,14 @@ fun DirectoryListEntry(
         pathFormatter(dirData.path),
         maxLines = 1,
         style = MaterialTheme.typography.bodyLarge,
+        softWrap = false
+      )
+    },
+    supportingContent = {
+      Text(
+        serverName,
+        maxLines = 1,
+        style = MaterialTheme.typography.bodyMedium,
         softWrap = false
       )
     },

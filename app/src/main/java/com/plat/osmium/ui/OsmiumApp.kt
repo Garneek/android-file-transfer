@@ -8,6 +8,7 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import com.plat.osmium.OsmiumApplication
 import com.plat.osmium.R
 import com.plat.osmium.domain.ManageServerViewModel
 import com.plat.osmium.domain.ServerDetailsViewModel
@@ -15,7 +16,6 @@ import com.plat.osmium.ui.components.ErrorDialog
 import com.plat.osmium.ui.components.OsmiumBottomNavbar
 
 import com.plat.osmium.ui.theme.OsmiumTheme
-import com.plat.osmium.utils.Common
 import kotlinx.coroutines.flow.MutableStateFlow
 
 enum class OsmiumScreen {
@@ -90,7 +90,6 @@ fun OsmiumApp(navController: NavHostController = rememberNavController()) {
             serverViewModel = viewModel(
               factory = ServerDetailsViewModel.Factory(
                 serverId = sid,
-                repository = Common.application.repository
               )
             ),
             navBack = {
@@ -115,7 +114,7 @@ fun OsmiumApp(navController: NavHostController = rememberNavController()) {
             canNavBack = navController.previousBackStackEntry != null,
             bottomNavbar = { BottomNavbar() },
             manageServerViewModel = viewModel(
-              factory = ManageServerViewModel.Factory(Common.application.repository, sid)
+              factory = ManageServerViewModel.Factory(sid)
             ),
             navHome = {
               navController.navigate(OsmiumScreen.ServerList.name)
