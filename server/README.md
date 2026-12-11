@@ -15,6 +15,18 @@ The main focus of the authentication is prevention of downloading unwanted files
 The hashing function should be SHA-512 and the digest should be in url-safe base64 format.
 The server/client returns an error if the signature doesn't match.
 
+##### Changes
+**12.11.2026**: 
+
+Deprecating thumbnail element of File packet, instead the thumbnails will be downloaded using a get request from an endpoint (`/thumbnails/{file_id}`). 
+
+Adding file id to the File packet. File id is a random url safe string.
+
+Adding `/file/{id}` endpoint
+
+Not yet implemented in the server.
+
+
 ##### Chunk ID
 `MD5(DATA + FILE_NAME + str(OFFSET))`
 
@@ -58,11 +70,11 @@ Response body:
 ```
 [
 	{
+		"id": "Q0NjIxZDM3M2NhZG",
 		"name": "some-file.mp3", // file name 
 		"size": 2133345, // size in bytes
 		"chunk-n": 6, // number of chunks the file is split into
 		"chunk-size": 4194304, // size of a chunk in bytes
-		"thumbnail": "dasddfggasfdGVzdA==", // base64 encoding of the image. Can be empty if no thumbnail is present (128x128 in jpeg is 8kb so ~32k characters)
 		"chunks": [
 			{
 				"id": "MDk4ZjZiY2Q0NjIxZDM3M2NhZGU0ZTgzMjYyN2I0ZjY", // MD5 hash of the chunk, encoded in url safe base64. 
@@ -111,6 +123,7 @@ Adds the information about a file to the server. The file chunks can only be sen
 Request body:
 ```
 {
+	"id": "Q0NjIxZDM3M2NhZG",
 	"name": "some-file.mp3", // file name 
 	"size": 2133345, // size in bytes
 	"chunk-n": 6, // number of chunks the file is split into
@@ -131,4 +144,34 @@ Request body:
 
 Response body:
 ```
+```
+
+#### `/file/{id}` (`GET`)
+
+Gets the information about a file from the server.
+
+Request body:
+```
+```
+
+Response body:
+```
+{
+	"id": "Q0NjIxZDM3M2NhZG",
+	"name": "some-file.mp3", // file name 
+	"size": 2133345, // size in bytes
+	"chunk-n": 6, // number of chunks the file is split into
+	"chunk-size": 4194304, // size of a chunk in bytes
+	"chunks": [
+		{
+			"id": "MDk4ZjZiY2Q0NjIxZDM3M2NhZGU0ZTgzMjYyN2I0ZjY", // MD5 hash of the chunk, encoded in url safe base64. 
+			"offset": 0, // offset of the chunk in the file
+		},
+		{
+			"id": "NWExMDVlOGI5ZDQwZTEzMjk3ODBkNjJlYTIyNjVkOGE", // MD5 hash of the chunk, encoded in url safe base64. 
+			"offset": 4194304, // offset of the chunk in the file
+		},
+		...
+	] 
+}
 ```

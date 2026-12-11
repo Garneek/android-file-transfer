@@ -1,5 +1,15 @@
 ### Modele danych
 
+##### Changes
+
+**12.11.2026**: 
+
+Deprecating thumbnail element of File, instead the thumbnails will be stored in a internal storage with a name derived from file.id
+
+Changed file id to string to be synchronized with the server id
+
+Not yet implemented.
+
 #### Ustawienia (DataStore)
 | Klucz                 | Typ danych      | Atrybuty     | Opis     |
 |-----------------------|-----------------|--------------|----------|
@@ -32,14 +42,12 @@ Dane pliku znajdującego się na serwerze
 
 | Klucz                 | Typ danych      | Atrybuty     | Opis     |
 |-----------------------|-----------------|--------------|----------|
-| id | `int` | PK, Autoincrement | Id pliku |
+| id | `string` | PK | Id pliku |
 | server_id | `int` | FK | Id serwera na którym plik jest hostowany |
 | relative_path | `string` |  | Względna ścieżka pliku |
 | file_size | `int` |  | Rozmiar pliku w bajtach |
 | chunk_n | `int` |  | Ilość fragmentów pliku |
 | chunk_size | `int` |  | Rozmiar pojedyńczego fragmentu w bajtach |
-| thumbnail_uri | `string` | Null | Miniaturka w postaci uri; Nie null dla wideo i audio |
-| thumbnail | `string` | Null | Miniaturka obrazu zakodowana w b64 |
 | is_downloaded | `boolean` | | Czy plik jest pobrany |
 | upload_state | {`None`, `MetadataUploaded`, `Uploaded`} |  | Status wgrania na serwer |
 

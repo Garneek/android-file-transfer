@@ -9,6 +9,7 @@ import com.android.volley.Request
 import com.android.volley.Request.Method
 import com.android.volley.RequestQueue
 import com.android.volley.Response
+import com.android.volley.VolleyError
 import com.android.volley.toolbox.JsonObjectRequest
 import com.android.volley.toolbox.StringRequest
 import com.plat.osmium.MainActivity
@@ -26,53 +27,65 @@ import kotlinx.serialization.Serializable
 import java.util.Calendar
 import kotlin.suspend
 
-
-@Serializable
-data class ServerMetadata(
-  val name: String,
-  val description: String,
-  val host: String,
-  val port: Int,
-  val version: String,
-  @SerialName("accepts-pushes")
-  val acceptsPushes: Boolean,
-  @SerialName("chunk-size")
-  val chunkSize: Int
-)
-
-
 @WorkerThread
 class NetworkManager {
   val queue: RequestQueue =
     RequestQueueManager.getInstance(OsmiumApplication.appInstance.applicationContext).requestQueue
   val databaseRepository: OsmiumRepository = OsmiumApplication.appInstance.databaseRepository
 
-  fun pingServer(server: Server, externalScope: CoroutineScope) {
+  fun suspendedRequest(
+    server: Server,
+    externalScope: CoroutineScope,
+    method: Int = Method.GET,
+    onError: suspend (VolleyError) -> Unit,
+    onResult: suspend (ByteArray) -> Unit,
+  ) {
     val url = "http://${server.host}:${server.port}"
     val req = ProtectedRequest(
-      Method.GET,
+      method,
       url,
       server.password,
-      { _ ->
+      { r ->
         externalScope.launch {
           withContext(Dispatchers.IO) {
-            val new = server.copy(lastPing = Calendar.getInstance().time, passwordValid = true)
-            databaseRepository.updateServer(new)
+            onResult(r)
           }
         }
       },
       { e ->
-        if (e is AuthFailureError)
-          externalScope.launch {
-            withContext(Dispatchers.IO) {
-              val new = server.copy(passwordValid = false)
-              databaseRepository.updateServer(new)
-            }
+        externalScope.launch {
+          withContext(Dispatchers.IO) {
+            onError(e)
           }
+        }
       }
     )
 
     queue.add(req)
+  }
+
+  fun pingServer(server: Server, externalScope: CoroutineScope) {
+    suspendedRequest(
+      server, externalScope,
+      onError = { e ->
+        if (e is AuthFailureError && server.passwordValid != false) {
+          val new = server.copy(passwordValid = false)
+          databaseRepository.updateServer(new)
+        }
+      }) { r ->
+      val metadata = r.toServerMetadata()
+      val new =
+        if (metadata?.acceptsPushes == server.acceptsUploads)
+          server.copy(lastPing = Calendar.getInstance().time, passwordValid = true)
+        else
+          server.copy(
+            lastPing = Calendar.getInstance().time,
+            passwordValid = true,
+            acceptsUploads = metadata?.acceptsPushes
+          )
+
+      databaseRepository.updateServer(new)
+    }
   }
 
   suspend fun pingServers(externalScope: CoroutineScope) {
