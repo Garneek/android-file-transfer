@@ -18,10 +18,12 @@ import server.db_operations as dbops
 
 # TODO:
 # [ ] - ADD video/audio thumbnails via another endpoint
+# [ ] - Thumbnail to another dir, like ../thumbnails. auto thumbnailing
+# [ ] - Get fid endpoint
 
 logger = logging.getLogger(__name__)
 
-VERSION = "0.0.1"
+VERSION = "0.1.1"
 
 nonces = []
 
@@ -50,28 +52,30 @@ def close_db():
 def authenticate(view):
     @functools.wraps(view)
     def wrapped_view(**kwargs):
-
         global nonces
         body = request.data
         body_size = len(body)
-        signature = request.headers.get("MessageSignature")
-        nonce = request.headers.get("RandomString")
 
-        if signature is None or nonce is None:
-            abort(401)
-        if nonce is None or nonce in nonces:
-            abort(401)
-        nonces.append(nonce)
+        if config.get_config()["signing"]:
+            signature = request.headers.get("MessageSignature")
+            nonce = request.headers.get("RandomString")
+            
+            if signature is None or nonce is None:
+                abort(401)
+            if nonce is None or nonce in nonces:
+                abort(401)
+            nonces.append(nonce)
 
-        data = bytearray(config.get_config()["password"].encode("utf-8")) + nonce.encode("utf-8")
+            data = bytearray(config.get_config()["password"].encode("utf-8")) + nonce.encode("utf-8")
 
-        if body_size != 0:
-            data = data + body
+            if body_size != 0:
+                data = data + body
 
-        digest = base64.urlsafe_b64encode(sha512(data).digest())
+            digest = base64.urlsafe_b64encode(sha512(data).digest())
 
-        if signature != digest.decode("utf-8"):
-            abort(401)
+            if signature != digest.decode("utf-8"):
+                abort(401)
+
 
         ret = Response()
         resp = view(**kwargs)
@@ -120,14 +124,12 @@ def create_app():
         dt = request.args.get("addedAfter")
         if dt is not None:
             logging.info(f"Requested files after {dt}")
-        thumbnails = request.args.get("requestThumbnails") is not None
         rq_reload = request.args.get("requestReload") is not None
         if rq_reload:
             logging.info("Requested reload")
             files.find_new_files()
 
-
-        return json.dumps(dbops.get_file_data(dt, thumbnails))
+        return json.dumps(dbops.get_file_data(dt))
 
     @app.route('/files/<chunk_hash>',  methods=['GET', 'POST'])
     @authenticate
@@ -160,6 +162,17 @@ def create_app():
             return ""
         except Exception as e:
             # print(e)
+            abort(500)
+
+    @app.get('/file/<file_id>')
+    @authenticate
+    def get_file(file_id):
+        try:
+            result = dbops.get_file_data_id(file_id)
+            if result is None:
+                abort(404)
+            return result
+        except Exception as e:
             abort(500)
 
     return app

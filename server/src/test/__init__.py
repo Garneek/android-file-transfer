@@ -91,6 +91,7 @@ def test_upload_file():
 
 	# prepare request
 	body = json.dumps({
+		"id": "saiudoaisud",
 		"name": fname,
 		"size": size, 
 		"chunk-n": chunk_n, 
@@ -121,13 +122,10 @@ def test_upload_file():
 			return
 
 
-
-
 def main():
 	# some manual endpoint tests
 	# print(requests.get(get_url(), headers=sign_request("")).content)
 	# print(requests.get(get_url() + "/files", headers=sign_request("")).content)
-	# print(requests.get(get_url() + "/files?requestThumbnails=1", headers=sign_request("")).content[:2000])
 	# print(requests.get(get_url() + "/files?requestReload=1", headers=sign_request("")).content)
 	# print(requests.get(get_url() + "/files?addedAfter=0000.00.00 00:00", headers=sign_request("")).content)
 

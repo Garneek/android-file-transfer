@@ -16,16 +16,16 @@ The hashing function should be SHA-512 and the digest should be in url-safe base
 The server/client returns an error if the signature doesn't match.
 
 ##### Changes
+
 **12.11.2026**: 
 
-Deprecating thumbnail element of File packet, instead the thumbnails will be downloaded using a get request from an endpoint (`/thumbnails/{file_id}`). 
+[X] - Deprecating thumbnail element of the File packet.
 
-Adding file id to the File packet. File id is a random url safe string.
+[X] - Adding file id to the File packet. File id is a random url safe string.
 
-Adding `/file/{id}` endpoint
+[X] - Adding `/file/{id}` endpoint
 
-Not yet implemented in the server.
-
+[ ] - Adding `/thumbnails/{file_id}` endpoint
 
 ##### Chunk ID
 `MD5(DATA + FILE_NAME + str(OFFSET))`
@@ -59,7 +59,6 @@ The request can be filtered by a query string value.
 
 QS:
 - `addedAfter` - datetime in `YYYY-mm-dd hh:MM` format used for synchronisation of data cached by the client
-- `requestThumbnails` - for requesting thumbnails. If not selected the field will be empty
 - `requestReload` - for requesting the system to search for new local files. 
 
 Request body:
@@ -175,3 +174,14 @@ Response body:
 	] 
 }
 ```
+
+#### `/thumbnails/{file_id}` (`GET`)
+
+Gets the file thumbnail.
+
+Request body:
+```
+```
+
+Response body:
+Raw thumbnail data
