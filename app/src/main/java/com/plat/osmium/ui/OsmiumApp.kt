@@ -36,7 +36,7 @@ fun getDestinationNavbarIndex(screen: String?): Int {
     OsmiumScreen.AddServer.name -> 0
     OsmiumScreen.ServerDetails.name -> 0
     OsmiumScreen.ServerSettings.name -> 0
-    OsmiumScreen.Other.name -> 2
+    OsmiumScreen.Other.name -> 1
     else -> 0
   }
 }
@@ -59,7 +59,11 @@ fun OsmiumApp(navController: NavHostController = rememberNavController()) {
             navController.navigate(OsmiumScreen.ServerList.name)
             while (navController.previousBackStackEntry != null)
               navController.popBackStack()
-          }, {}, {})
+          }, {
+            navController.navigate(OsmiumScreen.Other.name)
+//            while (navController.previousBackStackEntry != null)
+//              navController.popBackStack()
+          }, {})
       }
 
       composable(route = OsmiumScreen.ServerList.name) {

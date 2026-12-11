@@ -60,6 +60,8 @@ android {
 }
 
 dependencies {
+  implementation("com.android.volley:volley:1.2.1")
+
   implementation("io.coil-kt.coil3:coil-compose:3.6.3")
   implementation("io.coil-kt.coil3:coil-video:3.6.3")
   implementation(libs.androidx.compose.material3.adaptive.navigation.suite)

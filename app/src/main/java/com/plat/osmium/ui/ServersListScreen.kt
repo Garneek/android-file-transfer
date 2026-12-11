@@ -148,7 +148,7 @@ fun ServerListEntry(
 ) {
   val dateNow = Calendar.getInstance().time.time
   val lastPing = serverData.lastPing?.time ?: 0
-  val secondsSince = dateNow - lastPing
+  val secondsSince = (dateNow - lastPing) / 1000
 
   val isOnline = secondsSince < 60
 
@@ -175,6 +175,8 @@ fun ServerListEntry(
     supportingContent = {
       Text(
         if (isOnline) stringResource(R.string.supporting_server_online)
+        else if (!(serverData.passwordValid ?: true))
+          stringResource(R.string.invalid_password)
         else if (secondsSince >= 60 * 60 * 24 * 365)
           stringResource(R.string.supporting_server_offline)
         else stringResource(R.string.supporting_server_offline_since)

@@ -16,5 +16,6 @@ data class Server(
   @ColumnInfo(name = "directory") val directory: String? = defaultDir().path + "/Download",
   @ColumnInfo(name = "accepts_uploads") val acceptsUploads: Boolean? = true,
   @ColumnInfo(name = "last_sync") val lastSync: Date? = null,
-  @ColumnInfo(name = "last_ping") val lastPing: Date? = null
+  @ColumnInfo(name = "last_ping") val lastPing: Date? = null,
+  @ColumnInfo(name = "password_valid") val passwordValid: Boolean? = null,
 )

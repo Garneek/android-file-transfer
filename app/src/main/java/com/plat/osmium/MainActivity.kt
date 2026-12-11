@@ -10,6 +10,8 @@ class MainActivity : ComponentActivity() {
   override fun onCreate(savedInstanceState: Bundle?) {
     activityInstance = this
 
+    this.
+
     enableEdgeToEdge()
     super.onCreate(savedInstanceState)
 
