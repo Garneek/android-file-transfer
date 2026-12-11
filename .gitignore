@@ -38,6 +38,7 @@ uv.lock
 server-workdir
 scratch
 server/test
+thumbnails
 
 .env
 *.log

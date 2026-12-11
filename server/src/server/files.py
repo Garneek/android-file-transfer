@@ -6,7 +6,8 @@ import math
 import os
 
 from server import common, config, database
-
+from server import thumbnailer
+from server.config import get_config
 
 def list_files_recursive(path='.'):
     return [os.path.join(dirpath,f) for (dirpath, _, filenames) in os.walk(path) for f in filenames]
@@ -57,6 +58,8 @@ def register_new_file(path):
 		[common.get_current_date(), fid]
 	)
 	conn.commit()
+
+	thumbnailer.thumbnail(wdpath, fid)
 
 def find_new_files():
 	path = config.get_config()["work_directory"]
@@ -132,6 +135,8 @@ def try_fill_file(chunk_hash: str, data: bytes) -> int|None:
 		)
 		conn.commit()
 
+	thumbnailer.thumbnail(path, fid)
+
 	return None
 
 
@@ -142,3 +147,10 @@ def reserve_file(fname, size):
 
 	with open(path, "wb") as f:
 		f.write(bt)
+
+def get_thumbnail(file_id):
+	path = f"{get_config()["thumbnail_path"]}/{file_id}"
+	data = None
+	with open(path, "rb") as f:
+		data = f.read()
+	return data

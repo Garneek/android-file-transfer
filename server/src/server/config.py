@@ -39,6 +39,7 @@ def default_config():
 		"password": "password",
 		"work_directory": "../server-workdir",
 		"scratch_directory": "../scratch",
+		"thumbnail_path": "../thumbnails",
 
 		"server_name": "devServer",
 		"server_description": "development server experimental",

@@ -18,8 +18,6 @@ import server.db_operations as dbops
 
 # TODO:
 # [ ] - ADD video/audio thumbnails via another endpoint
-# [ ] - Thumbnail to another dir, like ../thumbnails. auto thumbnailing
-# [ ] - Get fid endpoint
 
 logger = logging.getLogger(__name__)
 
@@ -34,6 +32,7 @@ def main():
         os.system(f'rm {config.get_logging_path()}')
     if cfg["reset_db"]:
         os.system(f'rm {cfg["database_path"]}')
+        os.system(f'rm {cfg["thumbnail_path"]}/*')
 
     logging.basicConfig(filename=config.get_logging_path(), level=logging.INFO)
     logger.debug('Loaded config')
@@ -169,6 +168,17 @@ def create_app():
     def get_file(file_id):
         try:
             result = dbops.get_file_data_id(file_id)
+            if result is None:
+                abort(404)
+            return result
+        except Exception as e:
+            abort(500)
+
+    @app.get('/thumbnails/<file_id>')
+    @authenticate
+    def get_thumbnail(file_id):
+        try:
+            result = files.get_thumbnail(file_id)
             if result is None:
                 abort(404)
             return result
