@@ -18,7 +18,15 @@ import com.plat.osmium.net.NetworkManager
 
 class OsmiumApplication : Application(), SingletonImageLoader.Factory {
   val database by lazy { OsmiumDatabase.getDatabase(applicationContext) }
-  val databaseRepository by lazy { OsmiumRepository(database.directoryDao(), database.serverDao()) }
+  val databaseRepository by lazy {
+    OsmiumRepository(
+      database.directoryDao(),
+      database.serverDao(),
+      database.transferQueueDao(),
+      database.fileDao(),
+      database.fileChunkDao()
+    )
+  }
   val networkManager: NetworkManager by lazy { NetworkManager() }
 
   override fun newImageLoader(context: Context): ImageLoader {
@@ -41,6 +49,6 @@ class OsmiumApplication : Application(), SingletonImageLoader.Factory {
   }
 
   companion object {
-    lateinit  var appInstance: OsmiumApplication
+    lateinit var appInstance: OsmiumApplication
   }
 }

@@ -4,7 +4,6 @@ package com.plat.osmium.ui
 
 import android.icu.util.Calendar
 import android.os.Build
-import androidx.annotation.RequiresApi
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Spacer
@@ -31,9 +30,8 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.plat.osmium.R
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
-import com.plat.osmium.OsmiumApplication
-import com.plat.osmium.db.Directory
-import com.plat.osmium.db.Server
+import com.plat.osmium.db.entity.Directory
+import com.plat.osmium.db.entity.Server
 import com.plat.osmium.domain.DirectoriesListViewModel
 import com.plat.osmium.domain.ServersListServersViewModel
 import com.plat.osmium.ui.components.ManageDirectoryDialog
@@ -41,11 +39,8 @@ import com.plat.osmium.ui.components.OsmiumTopBar
 import com.plat.osmium.ui.components.SectionHeader
 import com.plat.osmium.ui.components.hapticClick
 import com.plat.osmium.ui.components.hapticConfirm
-import com.plat.osmium.utils.defaultDir
 import com.plat.osmium.utils.formatTimeSeconds
 import com.plat.osmium.utils.pathFormatter
-import java.time.LocalDate
-import kotlin.random.Random
 
 
 @Composable

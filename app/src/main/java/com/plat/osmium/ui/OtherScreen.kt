@@ -13,13 +13,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.res.stringResource
 import com.plat.osmium.R
-import androidx.compose.ui.tooling.preview.datasource.LoremIpsum
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.plat.osmium.OsmiumApplication
 import com.plat.osmium.db.OsmiumRepository
-import com.plat.osmium.db.Server
+import com.plat.osmium.db.entity.Server
 import com.plat.osmium.ui.components.OsmiumTopBar
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow

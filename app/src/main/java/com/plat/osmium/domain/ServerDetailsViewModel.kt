@@ -4,7 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import com.plat.osmium.OsmiumApplication
 import com.plat.osmium.db.OsmiumRepository
-import com.plat.osmium.db.Server
+import com.plat.osmium.db.entity.Server
 import kotlinx.coroutines.flow.Flow
 
 class ServerDetailsViewModel(serverId: Int) : ViewModel() {

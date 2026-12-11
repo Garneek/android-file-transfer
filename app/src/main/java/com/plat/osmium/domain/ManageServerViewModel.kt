@@ -9,7 +9,7 @@ import androidx.lifecycle.viewModelScope
 import com.plat.osmium.OsmiumApplication
 import com.plat.osmium.R
 import com.plat.osmium.db.OsmiumRepository
-import com.plat.osmium.db.Server
+import com.plat.osmium.db.entity.Server
 import com.plat.osmium.utils.defaultDir
 import com.plat.osmium.utils.formatPath
 import kotlinx.coroutines.flow.MutableStateFlow

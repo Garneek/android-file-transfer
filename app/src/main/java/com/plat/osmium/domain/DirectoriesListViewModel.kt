@@ -1,18 +1,13 @@
 package com.plat.osmium.domain
 
-import android.app.Dialog
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
-import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.ViewModel
-import androidx.lifecycle.ViewModelProvider
-import androidx.lifecycle.asLiveData
 import androidx.lifecycle.viewModelScope
 import com.plat.osmium.OsmiumApplication
-import com.plat.osmium.R
-import com.plat.osmium.db.Directory
+import com.plat.osmium.db.entity.Directory
 import com.plat.osmium.db.OsmiumRepository
-import com.plat.osmium.db.Server
+import com.plat.osmium.db.entity.Server
 import com.plat.osmium.utils.defaultDir
 import com.plat.osmium.utils.formatPath
 import kotlinx.coroutines.flow.Flow

@@ -1,4 +1,4 @@
-package com.plat.osmium.db
+package com.plat.osmium.db.entity
 
 import androidx.room3.ColumnInfo
 import androidx.room3.Entity

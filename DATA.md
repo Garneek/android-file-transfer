@@ -8,8 +8,6 @@ Deprecating thumbnail element of File, instead the thumbnails will be stored in 
 
 Changed file id to string to be synchronized with the server id
 
-Not yet implemented.
-
 #### Ustawienia (DataStore)
 | Klucz                 | Typ danych      | Atrybuty     | Opis     |
 |-----------------------|-----------------|--------------|----------|
@@ -48,6 +46,7 @@ Dane pliku znajdującego się na serwerze
 | file_size | `int` |  | Rozmiar pliku w bajtach |
 | chunk_n | `int` |  | Ilość fragmentów pliku |
 | chunk_size | `int` |  | Rozmiar pojedyńczego fragmentu w bajtach |
+| thumbnail_uri | `string` | Null | Miniaturka w postaci uri do lokalnego pliku |
 | is_downloaded | `boolean` | | Czy plik jest pobrany |
 | upload_state | {`None`, `MetadataUploaded`, `Uploaded`} |  | Status wgrania na serwer |
 
@@ -57,7 +56,7 @@ Dane fragmentu pliku, wiele fragmentów pliku składa się na cały plik
 | Klucz                 | Typ danych      | Atrybuty     | Opis     |
 |-----------------------|-----------------|--------------|----------|
 | hash | `string` | PK | Hash fragmentu pliku `MD5(DATA + file_path + str(offset))` |
-| file_id | `int` | FK | Id pliku do którego należy fragment |
+| file_id | `string` | FK | Id pliku do którego należy fragment |
 | offset | `int` | | Przesunięcie fragmentu pliku w bajtach |
 | size | `int` | | Rozmiar fragmentu w bajtach; Niekoniecznie równy file.chunk_size |
 | is_downloaded | `boolean` | | Czy fragment jest pobrany |
@@ -69,7 +68,7 @@ Dane plików które są w kolejce do przeniesienia
 | Klucz                 | Typ danych      | Atrybuty     | Opis     |
 |-----------------------|-----------------|--------------|----------|
 | id | `int` | PK, Autoincrement | Id pliku w kolejce |
-| file_id | `int` | FK | Id pliku |
+| file_id | `string` | FK | Id pliku |
 | direction | {`Upload`, `Download`} |  | Kierunek przepływu |
 
 ##### Directory Shortcut

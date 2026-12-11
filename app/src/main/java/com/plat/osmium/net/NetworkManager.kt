@@ -1,31 +1,18 @@
 package com.plat.osmium.net
 
-import android.os.Build
-import androidx.annotation.RequiresApi
 import androidx.annotation.WorkerThread
-import androidx.lifecycle.asLiveData
 import com.android.volley.AuthFailureError
-import com.android.volley.Request
 import com.android.volley.Request.Method
 import com.android.volley.RequestQueue
-import com.android.volley.Response
 import com.android.volley.VolleyError
-import com.android.volley.toolbox.JsonObjectRequest
-import com.android.volley.toolbox.StringRequest
-import com.plat.osmium.MainActivity
 import com.plat.osmium.OsmiumApplication
-import com.plat.osmium.db.OsmiumDatabase
 import com.plat.osmium.db.OsmiumRepository
-import com.plat.osmium.db.Server
+import com.plat.osmium.db.entity.Server
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import kotlinx.serialization.SerialName
-import kotlinx.serialization.Serializable
 import java.util.Calendar
-import kotlin.suspend
 
 @WorkerThread
 class NetworkManager {
