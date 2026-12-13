@@ -8,7 +8,9 @@ import androidx.room3.RoomDatabase
 
 
 // Remember
-@Database(entities = [Directory::class, Server::class], version = 2)
+@Database(entities = [Directory::class, Server::class],
+    version = 2,
+    exportSchema = false) // it causes my build to crash so for now it's false
 @ColumnTypeConverters(Converters::class)
 abstract class OsmiumDatabase : RoomDatabase() {
     abstract fun directoryDao(): DirectoryDao

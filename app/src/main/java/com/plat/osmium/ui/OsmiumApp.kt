@@ -23,6 +23,7 @@ enum class OsmiumScreen {
   AddServer,
   ServerDetails,
   ServerSettings,
+  UserSettings,
   Other,
 }
 
@@ -36,6 +37,7 @@ fun getDestinationNavbarIndex(screen: String?): Int {
     OsmiumScreen.AddServer.name -> 0
     OsmiumScreen.ServerDetails.name -> 0
     OsmiumScreen.ServerSettings.name -> 0
+    OsmiumScreen.UserSettings.name -> 2
     OsmiumScreen.Other.name -> 2
     else -> 0
   }
