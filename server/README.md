@@ -15,6 +15,18 @@ The main focus of the authentication is prevention of downloading unwanted files
 The hashing function should be SHA-512 and the digest should be in url-safe base64 format.
 The server/client returns an error if the signature doesn't match.
 
+##### Changes
+
+**12.11.2026**: 
+
+[X] - Deprecating thumbnail element of the File packet.
+
+[X] - Adding file id to the File packet. File id is a random url safe string.
+
+[X] - Adding `/file/{id}` endpoint
+
+[ ] - Adding `/thumbnails/{file_id}` endpoint
+
 ##### Chunk ID
 `MD5(DATA + FILE_NAME + str(OFFSET))`
 
@@ -47,7 +59,6 @@ The request can be filtered by a query string value.
 
 QS:
 - `addedAfter` - datetime in `YYYY-mm-dd hh:MM` format used for synchronisation of data cached by the client
-- `requestThumbnails` - for requesting thumbnails. If not selected the field will be empty
 - `requestReload` - for requesting the system to search for new local files. 
 
 Request body:
@@ -58,11 +69,11 @@ Response body:
 ```
 [
 	{
+		"id": "Q0NjIxZDM3M2NhZG",
 		"name": "some-file.mp3", // file name 
 		"size": 2133345, // size in bytes
 		"chunk-n": 6, // number of chunks the file is split into
 		"chunk-size": 4194304, // size of a chunk in bytes
-		"thumbnail": "dasddfggasfdGVzdA==", // base64 encoding of the image. Can be empty if no thumbnail is present (128x128 in jpeg is 8kb so ~32k characters)
 		"chunks": [
 			{
 				"id": "MDk4ZjZiY2Q0NjIxZDM3M2NhZGU0ZTgzMjYyN2I0ZjY", // MD5 hash of the chunk, encoded in url safe base64. 
@@ -111,6 +122,7 @@ Adds the information about a file to the server. The file chunks can only be sen
 Request body:
 ```
 {
+	"id": "Q0NjIxZDM3M2NhZG",
 	"name": "some-file.mp3", // file name 
 	"size": 2133345, // size in bytes
 	"chunk-n": 6, // number of chunks the file is split into
@@ -132,3 +144,44 @@ Request body:
 Response body:
 ```
 ```
+
+#### `/file/{id}` (`GET`)
+
+Gets the information about a file from the server.
+
+Request body:
+```
+```
+
+Response body:
+```
+{
+	"id": "Q0NjIxZDM3M2NhZG",
+	"name": "some-file.mp3", // file name 
+	"size": 2133345, // size in bytes
+	"chunk-n": 6, // number of chunks the file is split into
+	"chunk-size": 4194304, // size of a chunk in bytes
+	"chunks": [
+		{
+			"id": "MDk4ZjZiY2Q0NjIxZDM3M2NhZGU0ZTgzMjYyN2I0ZjY", // MD5 hash of the chunk, encoded in url safe base64. 
+			"offset": 0, // offset of the chunk in the file
+		},
+		{
+			"id": "NWExMDVlOGI5ZDQwZTEzMjk3ODBkNjJlYTIyNjVkOGE", // MD5 hash of the chunk, encoded in url safe base64. 
+			"offset": 4194304, // offset of the chunk in the file
+		},
+		...
+	] 
+}
+```
+
+#### `/thumbnails/{file_id}` (`GET`)
+
+Gets the file thumbnail.
+
+Request body:
+```
+```
+
+Response body:
+Raw thumbnail data

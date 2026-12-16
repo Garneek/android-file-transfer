@@ -10,20 +10,33 @@ import com.plat.osmium.db.OsmiumDatabase
 import com.plat.osmium.db.OsmiumRepository
 import com.plat.osmium.db.SettingsRepository
 import com.plat.osmium.utils.Common
+import com.plat.osmium.net.NetworkManager
 
 // TODO:
-// Directories editing menu, pick server
-// Directories add menu
 // Password input switching keyboard when toggling visibility
 // Nav animations
 // flow to sf
 // Textfieldstate
+// File picker vm error, selectMode
+// Coroutine Dispatchers.IO
+  //inna nazwa dla repository?
 
 class OsmiumApplication : Application(), SingletonImageLoader.Factory {
   val database by lazy { OsmiumDatabase.getDatabase(applicationContext) }
-  //inna nazwa dla repository?
-  val repository by lazy { OsmiumRepository(database.directoryDao(), database.serverDao()) }
+  
+
+  val databaseRepository by lazy {
+    OsmiumRepository(
+      database.directoryDao(),
+      database.serverDao(),
+      database.transferQueueDao(),
+      database.fileDao(),
+      database.fileChunkDao()
+    )
+  }
+  
   val settingsRepository by lazy { SettingsRepository(applicationContext) }
+  val networkManager: NetworkManager by lazy { NetworkManager() }
 
   override fun newImageLoader(context: Context): ImageLoader {
     return ImageLoader.Builder(context).components {
@@ -39,10 +52,12 @@ class OsmiumApplication : Application(), SingletonImageLoader.Factory {
         .crossfade(true)
         .build()
     }
-    Common.application = this
+    appInstance = this
 
     super.onCreate()
-
   }
 
+  companion object {
+    lateinit var appInstance: OsmiumApplication
+  }
 }

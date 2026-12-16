@@ -41,7 +41,7 @@
     <string name="default_icon_button_description">No Description Added</string>
     <string name="close">Close</string>
 
-    <string name="servers_header_text">Servers</string>
+    <string name="servers_header_text">Osmium</string>
     <string name="directories_header_text">Directories</string>
 
     <string name="supporting_server_online">Online</string>
@@ -79,5 +79,15 @@
     <string name="edit_server_header">Edit server</string>
     <string name="dialog_delete_confirm_title">Confirm deletion</string>
     <string name="dialog_delete_confirm_text">You are about to delete the server data. Please confirm</string>
+    <string name="dialog_directory_edit_title">Edit directory</string>
+    <string name="dialog_directory_edit_server_label">Server</string>
+    <string name="dialog_directory_edit_dir_label">Directory</string>
+    <string name="dialog_directory_edit_server_title">Choose server</string>
+    <string name="servers">Servers</string>
+    <string name="none">None</string>
+    <string name="dialog_directory_add_title">Add directory</string>
+    <string name="supporting_server_offline_since">"Offline. Last seen "</string>
+    <string name="ago">ago</string>
+    <string name="invalid_password">Password invalid</string>
 
 </resources>

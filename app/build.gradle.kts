@@ -2,6 +2,7 @@ plugins {
   alias(libs.plugins.android.application)
   alias(libs.plugins.kotlin.compose)
   id("com.google.devtools.ksp") version "2.3.10"
+  kotlin("plugin.serialization") version "2.5.0"
 }
 
 
@@ -60,6 +61,9 @@ android {
 }
 
 dependencies {
+  implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.13.0")
+  implementation("com.android.volley:volley:1.2.1")
+
   implementation("io.coil-kt.coil3:coil-compose:3.6.3")
   implementation("io.coil-kt.coil3:coil-video:3.6.3")
   implementation(libs.androidx.compose.material3.adaptive.navigation.suite)

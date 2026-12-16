@@ -1,18 +1,19 @@
-package com.plat.osmium.db
+package com.plat.osmium.db.entity
 
 import androidx.room3.ColumnInfo
 import androidx.room3.Entity
 import androidx.room3.PrimaryKey
+import androidx.room3.ForeignKey
 
 @Entity
-//  (
-//    foreignKeys = [ForeignKey(
-//        entity = Server::class,
-//        parentColumns = arrayOf("id"),
-//        childColumns = arrayOf("server_id"),
-//        onDelete = ForeignKey.SET_NULL
-//    )]
-//)
+  (
+    foreignKeys = [ForeignKey(
+        entity = Server::class,
+        parentColumns = arrayOf("id"),
+        childColumns = arrayOf("server_id"),
+        onDelete = ForeignKey.CASCADE
+    )]
+)
 data class Directory(
   @PrimaryKey(autoGenerate = true) val id: Int = 0,
   @ColumnInfo(name = "server_id") val serverId: Int? = null,

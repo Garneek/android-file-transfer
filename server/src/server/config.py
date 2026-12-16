@@ -14,8 +14,7 @@ def get_config_path() -> str:
 	load_dotenv() 
 	path = environ.get("CONFIG_PATH")
 	if path is None:
-		return "/etc/hypocrisy/hypocrisy.toml"
-		# return "/home/aaa/Documents/python/hypocrisy/local.toml"
+		return "/etc/osmium/osmium.toml"
 	else:
 		return path
 
@@ -23,7 +22,7 @@ def get_logging_path() -> str:
 	load_dotenv() 
 	path = environ.get("LOG_PATH")
 	if path is None:
-		return "/var/log/hypocrisy/hypocrisy.log"
+		return "/var/log/osmium/osmium.log"
 		# return "/home/aaa/Documents/python/hypocrisy/daemon.log"
 	else:
 		return path
@@ -34,11 +33,13 @@ def default_config():
 		"host": "0.0.0.0",
 		"port": 6767,
 		"debug": True,
+		"signing": True,
 		"reset_db": True,
 		"reset_log": True,
 		"password": "password",
 		"work_directory": "../server-workdir",
 		"scratch_directory": "../scratch",
+		"thumbnail_path": "../thumbnails",
 
 		"server_name": "devServer",
 		"server_description": "development server experimental",

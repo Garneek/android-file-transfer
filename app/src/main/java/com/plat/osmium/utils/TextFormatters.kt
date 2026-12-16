@@ -2,6 +2,8 @@ package com.plat.osmium.utils
 
 import android.annotation.SuppressLint
 import kotlin.math.roundToInt
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.seconds
 
 @SuppressLint("DefaultLocale")
 fun fileSizeFormatter(size: Long): String {
@@ -35,4 +37,15 @@ fun String.formatPath(): String{
 }
 fun pathFormatter(path: String): String{
   return path.removePrefix(defaultDir().path + "/")
+}
+
+fun Long.formatTimeSeconds(): String{
+  val d = this.seconds
+  var ans = "0s"
+  if (d.inWholeDays != 0L) ans = d.inWholeDays.toString() + " days"
+  else if (d.inWholeHours != 0L) ans = d.inWholeHours.toString() + "h"
+  else if (d.inWholeMinutes != 0L) ans = d.inWholeMinutes.toString() + "min"
+  else if (d.inWholeSeconds != 0L) ans = d.inWholeSeconds.toString() + "s"
+
+  return ans
 }

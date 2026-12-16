@@ -6,9 +6,10 @@ import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
+import com.plat.osmium.OsmiumApplication
 import com.plat.osmium.R
 import com.plat.osmium.db.OsmiumRepository
-import com.plat.osmium.db.Server
+import com.plat.osmium.db.entity.Server
 import com.plat.osmium.utils.defaultDir
 import com.plat.osmium.utils.formatPath
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -18,9 +19,10 @@ import kotlinx.coroutines.launch
 import java.io.File
 
 class ManageServerViewModel(
-  private val repository: OsmiumRepository,
-  private val serverId: Int?
+  private val serverId: Int? = null
 ) : ViewModel() {
+  private val repository: OsmiumRepository = OsmiumApplication.appInstance.databaseRepository
+
   private val _editMode: MutableStateFlow<Boolean> = MutableStateFlow(false)
   val editMode: StateFlow<Boolean> = _editMode.asStateFlow()
 
@@ -178,11 +180,11 @@ class ManageServerViewModel(
     _deleteConfirm.value = false
   }
 
-  class Factory(private val repository: OsmiumRepository, private val serverId: Int? = null) :
+  class Factory(private val serverId: Int? = null) :
     ViewModelProvider.Factory {
     override fun <T : ViewModel> create(modelClass: Class<T>): T {
       if (modelClass.isAssignableFrom(ManageServerViewModel::class.java)) {
-        val vm = ManageServerViewModel(repository, serverId = serverId)
+        val vm = ManageServerViewModel(serverId = serverId)
         vm.initFromId()
         @Suppress("UNCHECKED_CAST")
         return vm as T

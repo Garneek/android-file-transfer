@@ -3,39 +3,13 @@ import json
 from server import common, files
 import server.database as db
 
-def get_file_data(dt: None|str, thumbnails: bool):
-	conn = db.get_conn()
-	query = """SELECT 
-				name, size, chunk_n, chunk_size, thumbnail, id
-				FROM file WHERE is_ready = 1 AND date_ready > ?"""
-	if not thumbnails:
-		query = """SELECT 
-				name, size, chunk_n, chunk_size, "", id
-				FROM file WHERE is_ready = 1 AND date_ready > ?"""
-
-
-	data = conn.cursor().execute(
-		query, 
-		[dt if dt is not None else "0000.00.00 00:00"]
-	).fetchall()
-
-	for i in range(len(data)):
-		x = data[i]
-		fid = x[5]
-	
-		chunks = conn.cursor().execute(
-			"""SELECT hash, offset FROM chunk
-				WHERE fid = ?
-			""",
-			[fid]
-		).fetchall()
-
-		data[i] = {
-			"name": x[0],
-			"size": x[1],
-			"chunk-n": x[2],
-			"chunk-size": x[3],
-			"thumbnail": x[4],
+def file_to_dict(file, chunks):
+	return {
+			"id": file[4],
+			"name": file[0],
+			"size": file[1],
+			"chunk-n": file[2],
+			"chunk-size": file[3],
 			"chunks": [
 				{
 					"id": x[0],
@@ -44,7 +18,53 @@ def get_file_data(dt: None|str, thumbnails: bool):
 			],
 		}
 
+
+
+def get_file_data(dt: None|str):
+	conn = db.get_conn()
+	query = """SELECT 
+			name, size, chunk_n, chunk_size, id
+			FROM file WHERE is_ready = 1 AND date_ready > ?"""
+
+	data = conn.cursor().execute(
+		query, 
+		[dt if dt is not None else "0000.00.00 00:00"]
+	).fetchall()
+
+	for i in range(len(data)):
+		x = data[i]
+		fid = x[4]
+	
+		chunks = conn.cursor().execute(
+			"""SELECT hash, offset FROM chunk
+				WHERE fid = ?
+			""",
+			[fid]
+		).fetchall()
+
+		data[i] = file_to_dict(x, chunks)
 	return data
+
+def get_file_data_id(fid):
+	conn = db.get_conn()
+	data = conn.cursor().execute(
+		"""SELECT 
+			name, size, chunk_n, chunk_size, id
+			FROM file WHERE is_ready = 1 AND id = ?""", 
+		[fid]
+	).fetchone()
+
+	if data is None:
+		return None
+
+	chunks = conn.cursor().execute(
+		"""SELECT hash, offset FROM chunk
+			WHERE fid = ?
+		""",
+		[fid]
+	).fetchall()
+
+	return file_to_dict(data, chunks)
 
 
 def get_chunk_data(chunk_hash, downloaded = True) -> None|tuple[str, int, int, str]:
@@ -63,27 +83,22 @@ def get_chunk_data(chunk_hash, downloaded = True) -> None|tuple[str, int, int, s
 def add_file_data(data) -> int|None:
 	try:
 		json_data = json.loads(data)
+		fid = json_data["id"]
 		name = json_data["name"]	
 		size = json_data["size"]	
 		chunk_n = json_data["chunk-n"]
 		chunk_size = json_data["chunk-size"]
 		chunks = json_data["chunks"]
 
-
 		conn = db.get_conn()
 
 		conn.cursor().execute(
 			"""INSERT INTO file 
-				(name, size, chunk_n, chunk_size, thumbnail, is_ready, date_ready) 
+				(id, name, size, chunk_n, chunk_size, is_ready, date_ready) 
 				VALUES
 				(?, ?, ?, ?, ?, ?, ?)""",
-			[name, size, chunk_n, chunk_size, "", 0, common.get_not_ready_date()]
+			[fid, name, size, chunk_n, chunk_size, 0, common.get_not_ready_date()]
 		)	
-		fid = conn.cursor().execute("SELECT LAST_INSERT_ROWID()").fetchone()
-
-		if fid is None:
-			raise RuntimeError("what")
-		fid = fid[0]
 
 		for chunk in chunks:
 			db.get_conn().cursor().execute(

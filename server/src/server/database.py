@@ -11,12 +11,11 @@ CONN: None|sqlite3.Connection = None
 table_create_query = {
 	"file": 
 		"""CREATE TABLE file(
-			id INTEGER PRIMARY KEY AUTOINCREMENT,
+			id TEXT PRIMARY KEY,
 			name TEXT,
 			size INTEGER,
 			chunk_n INTEGER,
 			chunk_size INTEGER,
-			thumbnail BLOB, 
 			is_ready TINYINT,
 			date_ready TEXT
 		)""",
