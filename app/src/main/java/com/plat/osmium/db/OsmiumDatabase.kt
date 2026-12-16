@@ -19,7 +19,8 @@ import com.plat.osmium.db.entity.TransferQueue
 
 @Database(
   entities = [Directory::class, Server::class, File::class, FileChunk::class, TransferQueue::class],
-  version = 1
+  version = 1,
+  exportSchema = false
 )
 @ColumnTypeConverters(Converters::class)
 abstract class OsmiumDatabase : RoomDatabase() {
