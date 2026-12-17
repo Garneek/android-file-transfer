@@ -6,7 +6,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.plat.osmium.OsmiumApplication
 import com.plat.osmium.db.entity.Directory
-import com.plat.osmium.db.OsmiumRepository
+import com.plat.osmium.db.DatabaseRepository
 import com.plat.osmium.db.entity.Server
 import com.plat.osmium.utils.defaultDir
 import com.plat.osmium.utils.formatPath
@@ -18,7 +18,7 @@ import kotlinx.coroutines.launch
 import java.io.File
 
 class DirectoriesListViewModel : ViewModel() {
-  private val repository: OsmiumRepository = OsmiumApplication.appInstance.databaseRepository
+  private val repository: DatabaseRepository = OsmiumApplication.appInstance.databaseRepository
   val directories: Flow<List<Directory>> = repository.allDirs
   val servers: Flow<List<Server>> = repository.allServers
 

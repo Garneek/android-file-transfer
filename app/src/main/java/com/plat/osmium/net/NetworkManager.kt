@@ -6,7 +6,7 @@ import com.android.volley.Request.Method
 import com.android.volley.RequestQueue
 import com.android.volley.VolleyError
 import com.plat.osmium.OsmiumApplication
-import com.plat.osmium.db.OsmiumRepository
+import com.plat.osmium.db.DatabaseRepository
 import com.plat.osmium.db.entity.File
 import com.plat.osmium.db.entity.FileChunk
 import com.plat.osmium.db.entity.Server
@@ -21,7 +21,7 @@ import java.util.Calendar
 class NetworkManager {
   val queue: RequestQueue =
     RequestQueueManager.getInstance(OsmiumApplication.appInstance.applicationContext).requestQueue
-  val databaseRepository: OsmiumRepository = OsmiumApplication.appInstance.databaseRepository
+  val databaseRepository: DatabaseRepository = OsmiumApplication.appInstance.databaseRepository
 
   fun suspendedRequest(
     server: Server,

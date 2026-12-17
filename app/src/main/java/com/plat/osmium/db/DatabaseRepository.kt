@@ -11,12 +11,10 @@ import com.plat.osmium.db.entity.File
 import com.plat.osmium.db.entity.FileChunk
 import com.plat.osmium.db.entity.Server
 import com.plat.osmium.db.entity.TransferQueue
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.withContext
 
 @WorkerThread
-class OsmiumRepository(
+class DatabaseRepository(
   private val directoryDao: DirectoryDao,
   private val serverDao: ServerDao,
   private val transferQueueDao: TransferQueueDao,

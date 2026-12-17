@@ -8,7 +8,7 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.plat.osmium.OsmiumApplication
 import com.plat.osmium.R
-import com.plat.osmium.db.OsmiumRepository
+import com.plat.osmium.db.DatabaseRepository
 import com.plat.osmium.db.entity.Server
 import com.plat.osmium.utils.defaultDir
 import com.plat.osmium.utils.formatPath
@@ -21,7 +21,7 @@ import java.io.File
 class ManageServerViewModel(
   private val serverId: Int? = null
 ) : ViewModel() {
-  private val repository: OsmiumRepository = OsmiumApplication.appInstance.databaseRepository
+  private val repository: DatabaseRepository = OsmiumApplication.appInstance.databaseRepository
 
   private val _editMode: MutableStateFlow<Boolean> = MutableStateFlow(false)
   val editMode: StateFlow<Boolean> = _editMode.asStateFlow()

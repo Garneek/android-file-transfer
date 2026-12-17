@@ -2,24 +2,20 @@ package com.plat.osmium
 
 import android.app.Application
 import android.content.Context
-import android.util.Log
 import coil3.ImageLoader
 import coil3.SingletonImageLoader
 import coil3.request.crossfade
 import coil3.video.VideoFrameDecoder
 import com.plat.osmium.db.OsmiumDatabase
-import com.plat.osmium.db.OsmiumRepository
+import com.plat.osmium.db.DatabaseRepository
 import com.plat.osmium.db.SettingsRepository
 import com.plat.osmium.net.NetworkManager
-import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.DelicateCoroutinesApi
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.GlobalScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import kotlin.coroutines.coroutineContext
-import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
 
 // TODO:
@@ -34,7 +30,7 @@ class OsmiumApplication : Application(), SingletonImageLoader.Factory {
   val database by lazy { OsmiumDatabase.getDatabase(applicationContext) }
 
   val databaseRepository by lazy {
-    OsmiumRepository(
+    DatabaseRepository(
       database.directoryDao(),
       database.serverDao(),
       database.transferQueueDao(),

@@ -1,6 +1,5 @@
 package com.plat.osmium.ui
 
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
@@ -18,7 +17,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.plat.osmium.OsmiumApplication
-import com.plat.osmium.db.OsmiumRepository
+import com.plat.osmium.db.DatabaseRepository
 import com.plat.osmium.db.entity.File
 import com.plat.osmium.db.entity.Server
 import com.plat.osmium.db.entity.TransferDirection
@@ -31,7 +30,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 class OtherScreenVM() : ViewModel() {
-  private val repository: OsmiumRepository = OsmiumApplication.appInstance.databaseRepository
+  private val repository: DatabaseRepository = OsmiumApplication.appInstance.databaseRepository
   val nm = OsmiumApplication.appInstance.networkManager
   val servers: Flow<List<Server>> = repository.allServers
   val files: Flow<List<File>> = repository.flowFilesFromServer(1)
