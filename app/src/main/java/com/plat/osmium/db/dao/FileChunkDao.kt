@@ -28,6 +28,9 @@ interface FileChunkDao {
     @Insert
     suspend fun insert(fileChunk: FileChunk)
 
+    @Insert
+    suspend fun insertList(fileChunks: List<FileChunk>)
+
     @Delete
     suspend fun delete(fileChunk: FileChunk)
 }

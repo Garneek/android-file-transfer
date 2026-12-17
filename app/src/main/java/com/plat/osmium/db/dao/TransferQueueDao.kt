@@ -10,6 +10,9 @@ import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface TransferQueueDao {
+    @Query("SELECT * FROM transfer_queue ORDER BY id ASC LIMIT 1")
+    fun getFirst(): Flow<TransferQueue?>
+
     @Query("SELECT * FROM transfer_queue")
     fun getAll(): Flow<List<TransferQueue>>
 

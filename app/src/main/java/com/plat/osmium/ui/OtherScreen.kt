@@ -1,5 +1,6 @@
 package com.plat.osmium.ui
 
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
@@ -18,26 +19,36 @@ import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.plat.osmium.OsmiumApplication
 import com.plat.osmium.db.OsmiumRepository
+import com.plat.osmium.db.entity.File
 import com.plat.osmium.db.entity.Server
+import com.plat.osmium.db.entity.TransferDirection
+import com.plat.osmium.db.entity.TransferQueue
 import com.plat.osmium.ui.components.OsmiumTopBar
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 class OtherScreenVM() : ViewModel() {
   private val repository: OsmiumRepository = OsmiumApplication.appInstance.databaseRepository
   val nm = OsmiumApplication.appInstance.networkManager
   val servers: Flow<List<Server>> = repository.allServers
+  val files: Flow<List<File>> = repository.flowFilesFromServer(1)
+
 
   val t: MutableStateFlow<String> = MutableStateFlow("")
+  val tq: Flow<List<TransferQueue>> = repository.transferQueue
 
-  fun ps(servers: List<Server>) = viewModelScope.launch {
-    nm.pingServers(viewModelScope)
-//    (servers[0], {v ->
-//      t.value = v
-//    },{e ->
-//      t.value = e
-//    })
+  fun ps() = viewModelScope.launch {
+    val filesTmp = repository.filesFromServer(1)
+    repository.addToTransferQueue(TransferQueue(0, filesTmp[0].id, TransferDirection.Download))
+  }
+
+  fun getFiles(server: Server) = viewModelScope.launch {
+    withContext(Dispatchers.IO){
+      nm.getFileData(server, viewModelScope)
+    }
   }
 }
 
@@ -52,6 +63,9 @@ fun OtherScreen(
   val vm: OtherScreenVM = viewModel()
   val servers = vm.servers.collectAsState(null).value
   val t = vm.t.collectAsState().value
+
+  val files = vm.files.collectAsState(listOf()).value
+  val tq = vm.files.collectAsState(listOf()).value
 
   Scaffold(
     modifier
@@ -76,11 +90,25 @@ fun OtherScreen(
         TextButton(
           onClick = {
             if (servers != null)
-              vm.ps(servers)
+              vm.ps()
           }
         ) {
-          Text("Ping server")
+          Text("AddTQ")
         }
+      }
+      item {
+        TextButton(
+          onClick = {
+            if (servers != null)
+              vm.getFiles(servers[0])
+          }
+        ) {
+          Text("get files")
+        }
+      }
+      items(files.size){
+        idx ->
+          Text("${files[idx].id} - ${files[idx].relativePath}")
       }
     }
   }

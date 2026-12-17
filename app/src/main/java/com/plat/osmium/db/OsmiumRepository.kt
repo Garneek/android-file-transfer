@@ -7,12 +7,15 @@ import com.plat.osmium.db.dao.FileDao
 import com.plat.osmium.db.dao.ServerDao
 import com.plat.osmium.db.dao.TransferQueueDao
 import com.plat.osmium.db.entity.Directory
+import com.plat.osmium.db.entity.File
+import com.plat.osmium.db.entity.FileChunk
 import com.plat.osmium.db.entity.Server
 import com.plat.osmium.db.entity.TransferQueue
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.withContext
 
+@WorkerThread
 class OsmiumRepository(
   private val directoryDao: DirectoryDao,
   private val serverDao: ServerDao,
@@ -23,43 +26,30 @@ class OsmiumRepository(
   val allDirs: Flow<List<Directory>> = directoryDao.getAll()
   val allServers: Flow<List<Server>> = serverDao.getAll()
   val transferQueue: Flow<List<TransferQueue>> = transferQueueDao.getAll()
+  val transferQueueFirst: Flow<TransferQueue?> = transferQueueDao.getFirst()
 
-  @WorkerThread
-  suspend fun getAllServers(): List<Server> = withContext(Dispatchers.IO) { serverDao.getAllNow() }
+  suspend fun insertDir(directory: Directory) = directoryDao.insert(directory)
+  suspend fun updateDir(directory: Directory) = directoryDao.update(directory)
+  suspend fun deleteDir(directory: Directory) = directoryDao.delete(directory)
 
-  @WorkerThread
-  suspend fun insertDir(directory: Directory) = withContext(Dispatchers.IO) {
-    directoryDao.insert(directory)
-  }
+  suspend fun getAllServers(): List<Server> = serverDao.getAllNow()
+  suspend fun insertServer(server: Server) = serverDao.insert(server)
+  suspend fun updateServer(server: Server) = serverDao.update(server)
+  suspend fun deleteServer(server: Server) = serverDao.delete(server)
 
-  @WorkerThread
-  suspend fun updateDir(directory: Directory) = withContext(Dispatchers.IO) {
-    directoryDao.update(directory)
-  }
 
-  @WorkerThread
-  suspend fun deleteDir(directory: Directory) = withContext(Dispatchers.IO) {
-    directoryDao.delete(directory)
-  }
-
-  @WorkerThread
-  suspend fun insertServer(server: Server) = withContext(Dispatchers.IO) {
-    serverDao.insert(server)
-  }
-
-  @WorkerThread
-  suspend fun updateServer(server: Server) = withContext(Dispatchers.IO) {
-    serverDao.update(server)
-  }
-
-  @WorkerThread
-  suspend fun deleteServer(server: Server) = withContext(Dispatchers.IO) {
-    serverDao.delete(server)
-  }
-
-  @WorkerThread
-  suspend fun serverById(id: Int): Server? = withContext(Dispatchers.IO) { serverDao.byId(id) }
-
-  @WorkerThread
   fun flowServerById(id: Int): Flow<Server?> = serverDao.flowById(id)
+  suspend fun serverById(id: Int): Server? = serverDao.byId(id)
+
+  fun flowFilesFromServer(serverId: Int): Flow<List<File>> = fileDao.fromServer(serverId)
+  suspend fun filesFromServer(serverId: Int): List<File> = fileDao.fromServerNow(serverId)
+
+  suspend fun insertFile(dbFile: File) = fileDao.insert(dbFile)
+  suspend fun insertChunks(chunks: List<FileChunk>) = fileChunkDao.insertList(chunks)
+
+  suspend fun deleteTransferQueueElement(transferQueue: TransferQueue) =
+    transferQueueDao.delete(transferQueue)
+  suspend fun addToTransferQueue(transferQueue: TransferQueue) =
+      transferQueueDao.insert(transferQueue)
+
 }

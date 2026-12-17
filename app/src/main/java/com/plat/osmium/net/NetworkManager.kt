@@ -7,7 +7,10 @@ import com.android.volley.RequestQueue
 import com.android.volley.VolleyError
 import com.plat.osmium.OsmiumApplication
 import com.plat.osmium.db.OsmiumRepository
+import com.plat.osmium.db.entity.File
+import com.plat.osmium.db.entity.FileChunk
 import com.plat.osmium.db.entity.Server
+import com.plat.osmium.db.entity.TransferQueue
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -23,11 +26,12 @@ class NetworkManager {
   fun suspendedRequest(
     server: Server,
     externalScope: CoroutineScope,
+    path: String = "",
     method: Int = Method.GET,
     onError: suspend (VolleyError) -> Unit,
     onResult: suspend (ByteArray) -> Unit,
   ) {
-    val url = "http://${server.host}:${server.port}"
+    val url = "http://${server.host}:${server.port}$path"
     val req = ProtectedRequest(
       method,
       url,
@@ -81,5 +85,25 @@ class NetworkManager {
     for (server in servers) {
       pingServer(server, externalScope)
     }
+  }
+
+  fun getFileData(server: Server, externalScope: CoroutineScope) {
+    suspendedRequest(server, externalScope, path = "/files", onError = {}, onResult = { r ->
+      val fl = r.toFileList()
+      if (fl != null)
+        for (file in fl){
+          val dbFile: File = file.toDatabaseEntity(server.id)
+          val chunks: List<FileChunk> = file.toDatabaseFileChunks()
+
+          databaseRepository.insertFile(dbFile)
+          databaseRepository.insertChunks(chunks)
+        }
+
+    })
+  }
+
+  suspend fun handleTransferQueueEvent(value: TransferQueue?){
+
+
   }
 }

@@ -1,5 +1,8 @@
 package com.plat.osmium.net
 
+import com.plat.osmium.db.entity.File
+import com.plat.osmium.db.entity.FileChunk
+import com.plat.osmium.db.entity.UploadState
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
@@ -31,17 +34,46 @@ data class FilePacket(
   @SerialName("chunk-n")
   val chunkN: Int,
   @SerialName("chunk-size")
-  val chunkSize: Int,
+  val chunkSize: Long,
   val chunks: List<ChunkPacket>
 )
 
+fun FilePacket.toDatabaseEntity(
+  serverId: Int,
+  isDownloaded: Boolean = false,
+  uploadState: UploadState = UploadState.Uploaded
+): File = File(
+  id = this.id,
+  serverId = serverId,
+  relativePath = this.name,
+  size = this.size,
+  chunkN = this.chunkN,
+  chunkSize = this.chunkSize,
+  thumbnailUri = null,
+  isDownloaded = isDownloaded,
+  uploadState = uploadState
+)
+
+fun FilePacket.toDatabaseFileChunks(
+  isDownloaded: Boolean = false,
+  isUploaded: Boolean = true,
+): List<FileChunk> = this.chunks.map {
+  chunk ->
+  FileChunk(
+    hash = chunk.id,
+    fileId = this.id,
+    offset = chunk.offset,
+    size = null,
+    isDownloaded = isDownloaded,
+    isUploaded = isUploaded,
+  )
+}
 fun ByteArray.toServerMetadata(): ServerMetadata? =
   try {
     Json.decodeFromString<ServerMetadata>(this.decodeToString())
   } catch (_: Exception) {
     null
   }
-
 
 fun ByteArray.toFileList(): List<FilePacket>? =
   try {
@@ -50,6 +82,12 @@ fun ByteArray.toFileList(): List<FilePacket>? =
     null
   }
 
+fun ByteArray.toFile(): FilePacket? =
+  try {
+    Json.decodeFromString(this.decodeToString())
+  } catch (_: Exception) {
+    null
+  }
 
 fun List<FilePacket>.toByteArray(): ByteArray =
   Json.encodeToString(this).encodeToByteArray()

@@ -18,7 +18,7 @@ data class FileChunk(
     @PrimaryKey val hash: String,
     @ColumnInfo(name = "file_id") val fileId: String,
     @ColumnInfo(name = "offset") val offset: Long,
-    @ColumnInfo(name = "size") val size: Long,
+    @ColumnInfo(name = "size") val size: Long?,
     @ColumnInfo(name = "is_downloaded") val isDownloaded: Boolean,
     @ColumnInfo(name = "is_uploaded") val isUploaded: Boolean,
 

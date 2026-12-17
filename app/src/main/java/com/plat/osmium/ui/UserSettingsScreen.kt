@@ -11,14 +11,11 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.plat.osmium.R
 import com.plat.osmium.domain.UserSettingsViewModel
 import com.plat.osmium.ui.components.OsmiumTopBar
-import com.plat.osmium.utils.Common
 
 @Composable
 fun SettingsScreen(
     modifier: Modifier = Modifier,
-    viewModel: UserSettingsViewModel = viewModel(
-        factory = UserSettingsViewModel.Factory(Common.application.settingsRepository)
-    ),
+    viewModel: UserSettingsViewModel = viewModel(),
     canNavBack: Boolean = true,
     navBack: () -> Unit = {},
     bottonNavbar: @Composable () -> Unit = {},

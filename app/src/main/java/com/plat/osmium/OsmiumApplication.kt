@@ -2,6 +2,7 @@ package com.plat.osmium
 
 import android.app.Application
 import android.content.Context
+import android.util.Log
 import coil3.ImageLoader
 import coil3.SingletonImageLoader
 import coil3.request.crossfade
@@ -9,8 +10,17 @@ import coil3.video.VideoFrameDecoder
 import com.plat.osmium.db.OsmiumDatabase
 import com.plat.osmium.db.OsmiumRepository
 import com.plat.osmium.db.SettingsRepository
-import com.plat.osmium.utils.Common
 import com.plat.osmium.net.NetworkManager
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.DelicateCoroutinesApi
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.GlobalScope
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import kotlin.coroutines.coroutineContext
+import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.Duration.Companion.seconds
 
 // TODO:
 // Password input switching keyboard when toggling visibility
@@ -19,11 +29,9 @@ import com.plat.osmium.net.NetworkManager
 // Textfieldstate
 // File picker vm error, selectMode
 // Coroutine Dispatchers.IO
-  //inna nazwa dla repository?
 
 class OsmiumApplication : Application(), SingletonImageLoader.Factory {
   val database by lazy { OsmiumDatabase.getDatabase(applicationContext) }
-  
 
   val databaseRepository by lazy {
     OsmiumRepository(
@@ -34,9 +42,10 @@ class OsmiumApplication : Application(), SingletonImageLoader.Factory {
       database.fileChunkDao()
     )
   }
-  
+
   val settingsRepository by lazy { SettingsRepository(applicationContext) }
   val networkManager: NetworkManager by lazy { NetworkManager() }
+  var networkJob: Job? = null
 
   override fun newImageLoader(context: Context): ImageLoader {
     return ImageLoader.Builder(context).components {
@@ -46,6 +55,7 @@ class OsmiumApplication : Application(), SingletonImageLoader.Factory {
       .build()
   }
 
+  @OptIn(DelicateCoroutinesApi::class)
   override fun onCreate() {
     SingletonImageLoader.setSafe { context ->
       ImageLoader.Builder(context)
@@ -53,6 +63,22 @@ class OsmiumApplication : Application(), SingletonImageLoader.Factory {
         .build()
     }
     appInstance = this
+
+    networkJob = GlobalScope.launch(Dispatchers.IO) {
+      // Ping servers
+      launch {
+        while (true) {
+          networkManager.pingServers(this)
+          delay(45.seconds)
+        }
+      }
+
+      val firstTq = databaseRepository.transferQueueFirst
+      firstTq.collect {
+        value ->
+          networkManager.handleTransferQueueEvent(value)
+      }
+    }
 
     super.onCreate()
   }
