@@ -90,4 +90,13 @@
     <string name="ago">ago</string>
     <string name="invalid_password">Password invalid</string>
 
+    <string name="settings_header_text">Settings</string>
+    <string name="settings_default_server_title">Default Server</string>
+    <string name="settings_device_name_title">Device Name</string>
+    <string name="settings_image_preview_title">Image Preview</string>
+    <string name="settings_media_preview_title">Media Preview</string>
+    <string name="settings_default_server_password">Default Server Password</string>
+    <string name="settings_default_download_directory">Default Download Directory</string>
+    <string name="settings_setting_on">On</string>
+    <string name="settings_setting_off">Off</string>
 </resources>

@@ -12,6 +12,7 @@ import com.plat.osmium.OsmiumApplication
 import com.plat.osmium.R
 import com.plat.osmium.domain.ManageServerViewModel
 import com.plat.osmium.domain.ServerDetailsViewModel
+import com.plat.osmium.domain.UserSettingsViewModel
 import com.plat.osmium.ui.components.ErrorDialog
 import com.plat.osmium.ui.components.OsmiumBottomNavbar
 
@@ -133,6 +134,17 @@ fun OsmiumApp(navController: NavHostController = rememberNavController()) {
             { navController.navigateUp() },
             error = stringResource(R.string.error_no_server_chosen)
           )
+      }
+
+      composable(route = OsmiumScreen.UserSettings.name) {
+        UserSettingsScreen(
+          navBack = { navController.navigateUp() },
+          canNavBack = navController.previousBackStackEntry != null,
+          bottomNavbar = { BottomNavbar() },
+          userSettingsViewModel = viewModel(
+            factory = UserSettingsViewModel.Factory()
+          ),
+        )
       }
 
       composable(route = OsmiumScreen.Other.name) {
