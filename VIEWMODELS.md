@@ -446,41 +446,63 @@ Dane z repozytorium. `servers` jest używane przy edycji i dodawaniu nowych kata
 
 
 
-## ManageServerViewModel
+## UserSettingsViewModel
 
-View model używany w ekranie dodawania i edycji ustawień serwera
+View model używany w ekranie dodawania i edycji ustawień aplikacji
 
 ### Definicja
 
-Argument serverId jest id serwera, jeżeli przekazane jest null, to view model używany jest do dodawania nowego serwera
-
 ```kotlin 
-class ManageServerViewModel(private val serverId: Int? = null) : ViewModel()
+class UserSettingsViewModel() : ViewModel()
 ```
 
 ### Repozytoria
 
-Repozytorium bazy danych
+Repozytorium ustawień aplikacji
 ```kotlin
-  private val repository: DatabaseRepository = OsmiumApplication.appInstance.databaseRepository
+  private val settingsRepository: SettingsRepository = OsmiumApplication.appInstance.settingsRepository
+  private val dbRepository: DatabaseRepository = OsmiumApplication.appInstance.databaseRepository
 ```
 
 ### Dane
-
-#### Enumy używane w stanach
-
-```kotlin
-```
-
 #### Flow i StateFlow
 
-Dane z repozytorium. `servers` jest używane przy edycji i dodawaniu nowych katalogów
+Dane z repozytorium
 ```kotlin
+  val servers: Flow<List<Server>> = dbRepository.allServers
+  val settings: StateFlow<UserSettings> = repository.settings
+    .stateIn(
+      viewModelScope,
+      SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS),
+      UserSettings()
+    )
 ```
 
 ```kotlin
+  // Czy wyświetlane jest menu wybierania katalogu
+  private val _pickingDirectory: MutableStateFlow<Boolean> = MutableStateFlow(false)
+  val pickingDirectory: StateFlow<Boolean> = _pickingDirectory.asStateFlow()
+
+  // Czy wyświetlane jest menu wybierania serwera
+  private val _pickingServer: MutableStateFlow<Boolean> = MutableStateFlow(false)
+  val pickingServer: StateFlow<Boolean> = _pickingServer.asStateFlow()
 ```
 
 ### Metody
 ```kotlin
+  // Wybieranie katalogu
+  fun startPickingDirectory()
+  fun stopPickingDirectory()
+
+  // Wybieranie serwera
+  fun startPickingServer()
+  fun stopPickingServer()
+
+  // Ustawianie wartości
+  fun setDefaultServer(v: Int?)
+  fun setDeviceName(v: String)
+  fun setImagePreview(v: Boolean)
+  fun setMediaPreview(v: Boolean)
+  fun setDefaultServerPassword(v: String) 
+  fun setDefaultDownloadDirectory(v: String)
 ```

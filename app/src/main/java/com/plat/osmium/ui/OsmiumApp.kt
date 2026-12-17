@@ -66,7 +66,9 @@ fun OsmiumApp(navController: NavHostController = rememberNavController()) {
             navController.navigate(OsmiumScreen.Other.name)
 //            while (navController.previousBackStackEntry != null)
 //              navController.popBackStack()
-          }, {})
+          }, {
+            navController.navigate(OsmiumScreen.UserSettings.name)
+          })
       }
 
       composable(route = OsmiumScreen.ServerList.name) {

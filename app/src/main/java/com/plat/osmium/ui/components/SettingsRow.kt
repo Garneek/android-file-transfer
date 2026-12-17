@@ -22,9 +22,9 @@ import androidx.compose.ui.unit.dp
 @Composable
 fun SettingsRow(
   title: String,
-  subtitle: String? = null,
   iconResId: Int,
   modifier: Modifier = Modifier,
+  subtitle: String? = null,
   onClick: () -> Unit = {},
   showDivider: Boolean = true,
   trailing: (@Composable () -> Unit)? = {}
