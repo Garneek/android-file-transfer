@@ -12,25 +12,24 @@ import com.plat.osmium.db.DatabaseRepository
 import com.plat.osmium.db.entity.Server
 import com.plat.osmium.utils.defaultDir
 import com.plat.osmium.utils.formatPath
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
 import java.io.File
 
 class ManageServerViewModel(
   private val serverId: Int? = null
 ) : ViewModel() {
-  private val repository: DatabaseRepository = OsmiumApplication.appInstance.databaseRepository
+  val editMode: Boolean = serverId != null
 
-  private val _editMode: MutableStateFlow<Boolean> = MutableStateFlow(false)
-  val editMode: StateFlow<Boolean> = _editMode.asStateFlow()
+  private val repository: DatabaseRepository = OsmiumApplication.appInstance.databaseRepository
+  val server: Flow<Server?> = if (editMode) repository.flowServerById(serverId!!) else flowOf(null)
 
   private val _deleteConfirm: MutableStateFlow<Boolean> = MutableStateFlow(false)
   val deleteConfirm: StateFlow<Boolean> = _deleteConfirm.asStateFlow()
-
-  private val _startingSubtitle: MutableStateFlow<String> = MutableStateFlow("")
-  val startingSubtitle: StateFlow<String> = _startingSubtitle.asStateFlow()
 
   private val _directory: MutableStateFlow<String> =
     MutableStateFlow(defaultDir().path + "/Download")
@@ -58,7 +57,6 @@ class ManageServerViewModel(
   private fun initFromId() = viewModelScope.launch {
     if (serverId != null) {
       _saving.value = true
-      _editMode.value = true
       val server = repository.serverById(serverId)
       if (server != null) {
         _directory.value = server.directory ?: directory.value
@@ -67,8 +65,6 @@ class ManageServerViewModel(
         portTfState.setTextAndPlaceCursorAtEnd(server.port.toString())
         passwordTfState.setTextAndPlaceCursorAtEnd(server.password)
         directoryTfState.setTextAndPlaceCursorAtEnd(directory.value.formatPath())
-
-        _startingSubtitle.value = server.host + ":" + server.port
       } else {
         _error.value = R.string.error_no_server_chosen
       }
@@ -118,14 +114,14 @@ class ManageServerViewModel(
 
     if (save) {
       val server = Server(
-        id = if (editMode.value) serverId!! else 0,
+        id = if (editMode) serverId!! else 0,
         name = name,
         host = host,
         port = port,
         password = password,
         directory = directory,
       )
-      if (editMode.value)
+      if (editMode)
         repository.updateServer(server)
       else
         repository.insertServer(server)

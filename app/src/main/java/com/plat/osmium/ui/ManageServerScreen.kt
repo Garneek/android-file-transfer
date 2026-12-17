@@ -59,8 +59,9 @@ fun ManageServerScreen(
   navHome: () -> Unit = {},
   bottomNavbar: @Composable () -> Unit = {},
 ) {
-  val editMode = manageServerViewModel.editMode.collectAsState().value
+  val editMode = manageServerViewModel.editMode
   val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
+  val server = manageServerViewModel.server.collectAsState(null).value
   Scaffold(
     modifier
       .fillMaxSize()
@@ -68,7 +69,7 @@ fun ManageServerScreen(
       OsmiumTopBar(
         navBack = navBack,
         title = stringResource(if (editMode) R.string.edit_server_header else R.string.add_server_header),
-        subtitle = if (editMode) manageServerViewModel.startingSubtitle.collectAsState().value else null,
+        subtitle = if (editMode && server != null) "${server.host}:${server.port}" else null,
         canNavBack = canNavBack,
         actions = {
           if (editMode)

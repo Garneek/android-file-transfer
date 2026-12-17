@@ -17,7 +17,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import java.io.File
 
-class DirectoriesListViewModel : ViewModel() {
+class MainScreenViewModel : ViewModel() {
   private val repository: DatabaseRepository = OsmiumApplication.appInstance.databaseRepository
   val directories: Flow<List<Directory>> = repository.allDirs
   val servers: Flow<List<Server>> = repository.allServers

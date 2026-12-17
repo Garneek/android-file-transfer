@@ -13,14 +13,17 @@ import kotlinx.coroutines.launch
 
 class UserSettingsViewModel() : ViewModel() {
     private val repository: SettingsRepository = OsmiumApplication.appInstance.settingsRepository
+
     companion object {
         const val STOP_TIMEOUT_MILLIS = 5000L
     }
 
     val settings: StateFlow<UserSettings> = repository.settings
-        .stateIn(viewModelScope,
+        .stateIn(
+            viewModelScope,
             SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS),
-            UserSettings())
+            UserSettings()
+        )
 
     fun setDefaultServer(v: Int?) = viewModelScope.launch { repository.setDefaultServer(v) }
     fun setDeviceName(v: String) = viewModelScope.launch { repository.setDeviceName(v) }

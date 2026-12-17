@@ -40,45 +40,45 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.plat.osmium.R
 import com.plat.osmium.db.entity.Server
 import com.plat.osmium.domain.FilePickerViewModel
-import com.plat.osmium.domain.DirectoriesListViewModel
+import com.plat.osmium.domain.MainScreenViewModel
 import kotlin.math.min
 
 @RequiresApi(Build.VERSION_CODES.TIRAMISU)
 @Composable
 fun ManageDirectoryDialog(
-  directoryViewModel: DirectoriesListViewModel,
+  directoryViewModel: MainScreenViewModel,
   onDismissRequest: () -> Unit,
 ) {
   val servers = directoryViewModel.servers.collectAsState(listOf()).value
 
   when (val dialogState = directoryViewModel.managementDialog.collectAsState().value) {
-    DirectoriesListViewModel.ManagementDialogState.Start,
-    DirectoriesListViewModel.ManagementDialogState.ConfirmDelete,
-    DirectoriesListViewModel.ManagementDialogState.Edit,
-    DirectoriesListViewModel.ManagementDialogState.EditServer ->
+    MainScreenViewModel.ManagementDialogState.Start,
+    MainScreenViewModel.ManagementDialogState.ConfirmDelete,
+    MainScreenViewModel.ManagementDialogState.Edit,
+    MainScreenViewModel.ManagementDialogState.EditServer ->
       DialogBase(
         onDismissRequest,
         height =
           when (dialogState) {
-            DirectoriesListViewModel.ManagementDialogState.Edit -> 300.dp
-            DirectoriesListViewModel.ManagementDialogState.EditServer ->
+            MainScreenViewModel.ManagementDialogState.Edit -> 300.dp
+            MainScreenViewModel.ManagementDialogState.EditServer ->
               min(150 + 80 * servers.size, 450).dp
             else -> 200.dp
           }
       ) {
         AnimatedVisibility(
-          dialogState == DirectoriesListViewModel.ManagementDialogState.Start,
+          dialogState == MainScreenViewModel.ManagementDialogState.Start,
           enter = fadeIn(),
           exit = fadeOut(),
         ) {
           StartDialog(onEdit = {
-            directoryViewModel.setDialogState(DirectoriesListViewModel.ManagementDialogState.Edit)
+            directoryViewModel.setDialogState(MainScreenViewModel.ManagementDialogState.Edit)
           }, onDelete = {
-            directoryViewModel.setDialogState(DirectoriesListViewModel.ManagementDialogState.ConfirmDelete)
+            directoryViewModel.setDialogState(MainScreenViewModel.ManagementDialogState.ConfirmDelete)
           })
         }
         AnimatedVisibility(
-          dialogState == DirectoriesListViewModel.ManagementDialogState.ConfirmDelete,
+          dialogState == MainScreenViewModel.ManagementDialogState.ConfirmDelete,
           enter = fadeIn(),
           exit = fadeOut(),
         ) {
@@ -91,17 +91,17 @@ fun ManageDirectoryDialog(
           )
         }
         AnimatedVisibility(
-          dialogState == DirectoriesListViewModel.ManagementDialogState.Edit,
+          dialogState == MainScreenViewModel.ManagementDialogState.Edit,
           enter = fadeIn(),
           exit = fadeOut(),
         ) {
-          val editing = directoryViewModel.dialogType.collectAsState().value == DirectoriesListViewModel.DialogType.Edit
+          val editing = directoryViewModel.dialogType.collectAsState().value == MainScreenViewModel.DialogType.Edit
           EditDialog(
             dirState = directoryViewModel.directoryTfState,
             serverState = directoryViewModel.serverTfState,
-            onEditDirectory = { directoryViewModel.setDialogState(DirectoriesListViewModel.ManagementDialogState.EditDirectory) },
+            onEditDirectory = { directoryViewModel.setDialogState(MainScreenViewModel.ManagementDialogState.EditDirectory) },
             onEditServer = {
-              directoryViewModel.setDialogState(DirectoriesListViewModel.ManagementDialogState.EditServer)
+              directoryViewModel.setDialogState(MainScreenViewModel.ManagementDialogState.EditServer)
             },
             onConfirm = {
               if (!editing) directoryViewModel.saveDirectory()
@@ -112,7 +112,7 @@ fun ManageDirectoryDialog(
           )
         }
         AnimatedVisibility(
-          dialogState == DirectoriesListViewModel.ManagementDialogState.EditServer,
+          dialogState == MainScreenViewModel.ManagementDialogState.EditServer,
           enter = fadeIn(),
           exit = fadeOut(),
         ) {
@@ -120,14 +120,14 @@ fun ManageDirectoryDialog(
             onDismissRequest,
             servers
           ) { id -> directoryViewModel.updateDirectory(serverId = id)
-            directoryViewModel.setDialogState(DirectoriesListViewModel.ManagementDialogState.Edit)
+            directoryViewModel.setDialogState(MainScreenViewModel.ManagementDialogState.Edit)
           }
         }
       }
 
-    DirectoriesListViewModel.ManagementDialogState.EditDirectory -> FilePicker(
+    MainScreenViewModel.ManagementDialogState.EditDirectory -> FilePicker(
       onDismissRequest = {
-        directoryViewModel.setDialogState(DirectoriesListViewModel.ManagementDialogState.Edit)
+        directoryViewModel.setDialogState(MainScreenViewModel.ManagementDialogState.Edit)
       },
       onConfirm = { fileList ->
         if (fileList.isNotEmpty()) directoryViewModel.updateDirectory(

@@ -32,8 +32,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import com.plat.osmium.db.entity.Directory
 import com.plat.osmium.db.entity.Server
-import com.plat.osmium.domain.DirectoriesListViewModel
-import com.plat.osmium.domain.ServersListServersViewModel
+import com.plat.osmium.domain.MainScreenViewModel
 import com.plat.osmium.ui.components.ManageDirectoryDialog
 import com.plat.osmium.ui.components.OsmiumTopBar
 import com.plat.osmium.ui.components.SectionHeader
@@ -46,8 +45,7 @@ import com.plat.osmium.utils.pathFormatter
 @Composable
 fun ServersListScreen(
   modifier: Modifier = Modifier,
-  serversViewModel: ServersListServersViewModel = viewModel(),
-  directoriesViewModel: DirectoriesListViewModel = viewModel(),
+  viewModel: MainScreenViewModel = viewModel(),
   canNavBack: Boolean = true,
   navBack: () -> Unit = {},
   navServer: (Int) -> Unit = {},
@@ -55,13 +53,13 @@ fun ServersListScreen(
   bottomNavbar: @Composable () -> Unit = {},
 ) {
   val noneText = stringResource(R.string.none)
-  val dialogState = directoriesViewModel.managementDialog.collectAsState().value
-  if (dialogState != DirectoriesListViewModel.ManagementDialogState.Closed) {
+  val dialogState = viewModel.managementDialog.collectAsState().value
+  if (dialogState != MainScreenViewModel.ManagementDialogState.Closed) {
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
       ManageDirectoryDialog(
-        directoriesViewModel,
+        viewModel,
         onDismissRequest = {
-          directoriesViewModel.setDialogState(DirectoriesListViewModel.ManagementDialogState.Closed)
+          viewModel.setDialogState(MainScreenViewModel.ManagementDialogState.Closed)
         }
       )
     }
@@ -84,8 +82,8 @@ fun ServersListScreen(
     bottomBar = bottomNavbar
   ) { padding ->
 
-    val directories = directoriesViewModel.directories.collectAsState(listOf()).value
-    val servers = serversViewModel.servers.collectAsState(listOf()).value
+    val directories = viewModel.directories.collectAsState(listOf()).value
+    val servers = viewModel.servers.collectAsState(listOf()).value
 
     LazyColumn(
       Modifier
@@ -114,7 +112,7 @@ fun ServersListScreen(
         SectionHeader(
           stringResource(R.string.directories_header_text),
           onIconPress = hapticConfirm {
-            directoriesViewModel.startAdding(noneText)
+            viewModel.startAdding(noneText)
           },
           iconResourceId = R.drawable.icon_add,
         )
@@ -123,9 +121,9 @@ fun ServersListScreen(
         DirectoryListEntry(
           directories[idx],
           onClick = hapticClick {
-            directoriesViewModel.startEditing(directories[idx], noneText)
+            viewModel.startEditing(directories[idx], noneText)
           },
-          onUploadClick = hapticConfirm { directoriesViewModel.uploadFiles(idx) },
+          onUploadClick = hapticConfirm { viewModel.uploadFiles(idx) },
           servers = servers,
         )
         Spacer(Modifier.height(1.dp))
