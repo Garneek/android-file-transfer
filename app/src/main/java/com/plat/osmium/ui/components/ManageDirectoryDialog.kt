@@ -256,7 +256,7 @@ private fun EditDialog(
       .fillMaxHeight(),
     verticalArrangement = Arrangement.SpaceBetween
   ) {
-    Column() {
+    Column {
       Text(
         stringResource(
           if (editing) R.string.dialog_directory_edit_title

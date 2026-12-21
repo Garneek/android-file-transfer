@@ -8,7 +8,6 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
-import com.plat.osmium.OsmiumApplication
 import com.plat.osmium.R
 import com.plat.osmium.domain.ManageServerViewModel
 import com.plat.osmium.domain.ServerDetailsViewModel

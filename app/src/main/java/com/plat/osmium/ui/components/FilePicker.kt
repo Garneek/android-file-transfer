@@ -113,7 +113,7 @@ fun FilePicker(
             val files2 = fileList.list2()
             val useFile1 = fileList.currentList1
 
-            Box() {
+            Box {
                 FileList(
                     useFile1,
                     filePickerViewModel,

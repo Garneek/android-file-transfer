@@ -1,5 +1,6 @@
 package com.plat.osmium.ui
 
+import android.annotation.SuppressLint
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -60,7 +61,7 @@ fun ServerView(
       )
     },
     bottomBar = bottomNavbar
-  ) { padding ->
+  ) { _ ->
 
 
   }

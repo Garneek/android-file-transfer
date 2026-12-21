@@ -52,7 +52,7 @@ fun DialogContent(
       .fillMaxHeight(),
     verticalArrangement = Arrangement.SpaceBetween
   ) {
-    Column() {
+    Column {
       Text(
         title,
         style = MaterialTheme.typography.titleLarge,

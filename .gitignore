@@ -46,6 +46,7 @@ thumbnails
 config.toml
 __pycache__
 instance
+*db.db
 
 mapping.txt
 *.sublime-workspace

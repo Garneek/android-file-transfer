@@ -2,7 +2,6 @@ package com.plat.osmium.utils
 
 import android.annotation.SuppressLint
 import kotlin.math.roundToInt
-import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
 
 @SuppressLint("DefaultLocale")

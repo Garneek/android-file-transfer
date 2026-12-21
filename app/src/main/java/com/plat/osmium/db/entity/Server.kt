@@ -6,7 +6,7 @@ import androidx.room3.PrimaryKey
 import com.plat.osmium.utils.defaultDir
 import java.util.Date
 
-@Entity
+@Entity(tableName = "server")
 data class Server(
   @PrimaryKey(autoGenerate = true) val id: Int = 0,
   @ColumnInfo(name = "name") val name: String = "",

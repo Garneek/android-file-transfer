@@ -16,7 +16,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
-class UserSettingsViewModel() : ViewModel() {
+class UserSettingsViewModel : ViewModel() {
   private val settingsRepository: SettingsRepository =
     OsmiumApplication.appInstance.settingsRepository
   private val dbRepository: DatabaseRepository = OsmiumApplication.appInstance.databaseRepository

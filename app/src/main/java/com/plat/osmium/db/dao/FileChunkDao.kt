@@ -22,6 +22,12 @@ interface FileChunkDao {
     @Query("SELECT * FROM file_chunk WHERE file_id = :fileId")
     suspend fun byFileId(fileId: String): List<FileChunk>
 
+    @Query("SELECT * FROM file_chunk WHERE file_id = :fileId AND download_status = 'None'")
+    suspend fun byFileIdNotDownloaded(fileId: String): List<FileChunk>
+
+    @Query("SELECT * FROM file_chunk WHERE file_id = :fileId AND download_status <> 'Downloaded'")
+    suspend fun byFileIdNotDownloadedStrict(fileId: String): List<FileChunk>
+
     @Update
     suspend fun update(fileChunk: FileChunk)
 

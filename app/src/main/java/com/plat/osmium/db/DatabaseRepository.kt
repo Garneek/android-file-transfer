@@ -6,6 +6,7 @@ import com.plat.osmium.db.dao.FileChunkDao
 import com.plat.osmium.db.dao.FileDao
 import com.plat.osmium.db.dao.ServerDao
 import com.plat.osmium.db.dao.TransferQueueDao
+import com.plat.osmium.db.dao.TransferQueueEntry
 import com.plat.osmium.db.entity.Directory
 import com.plat.osmium.db.entity.File
 import com.plat.osmium.db.entity.FileChunk
@@ -24,7 +25,8 @@ class DatabaseRepository(
   val allDirs: Flow<List<Directory>> = directoryDao.getAll()
   val allServers: Flow<List<Server>> = serverDao.getAll()
   val transferQueue: Flow<List<TransferQueue>> = transferQueueDao.getAll()
-  val transferQueueFirst: Flow<TransferQueue?> = transferQueueDao.getFirst()
+  val transferQueueFirstAvailable: Flow<TransferQueueEntry?> = transferQueueDao.getFirstAvailable()
+
 
   suspend fun insertDir(directory: Directory) = directoryDao.insert(directory)
   suspend fun updateDir(directory: Directory) = directoryDao.update(directory)
@@ -44,10 +46,19 @@ class DatabaseRepository(
 
   suspend fun insertFile(dbFile: File) = fileDao.insert(dbFile)
   suspend fun insertChunks(chunks: List<FileChunk>) = fileChunkDao.insertList(chunks)
+  suspend fun fileChunksNotDownloaded(fileId: String) = fileChunkDao.byFileIdNotDownloaded(fileId)
+
 
   suspend fun deleteTransferQueueElement(transferQueue: TransferQueue) =
     transferQueueDao.delete(transferQueue)
   suspend fun addToTransferQueue(transferQueue: TransferQueue) =
       transferQueueDao.insert(transferQueue)
 
+  suspend fun fileChunks(fileId: String) = fileChunkDao.byFileId(fileId)
+  suspend fun updateChunk(chunk: FileChunk) = fileChunkDao.update(chunk)
+
+  suspend fun fileById(fileId: String) = fileDao.byId(fileId)
+  suspend fun updateFile(file: File) = fileDao.update(file)
+
+  suspend fun fileChunksNotDownloadedStrict(fileId: String) = fileChunkDao.byFileIdNotDownloadedStrict(fileId)
 }

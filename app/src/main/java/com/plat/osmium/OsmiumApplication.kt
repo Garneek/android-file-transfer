@@ -25,61 +25,60 @@ import kotlin.time.Duration.Companion.seconds
 // Textfieldstate
 // File picker vm error, selectMode
 // Coroutine Dispatchers.IO
+// Reset chunks status to None on create
 
 class OsmiumApplication : Application(), SingletonImageLoader.Factory {
-  val database by lazy { OsmiumDatabase.getDatabase(applicationContext) }
+    val database by lazy { OsmiumDatabase.getDatabase(applicationContext) }
 
-  val databaseRepository by lazy {
-    DatabaseRepository(
-      database.directoryDao(),
-      database.serverDao(),
-      database.transferQueueDao(),
-      database.fileDao(),
-      database.fileChunkDao()
-    )
-  }
-
-  val settingsRepository by lazy { SettingsRepository(applicationContext) }
-  val networkManager: NetworkManager by lazy { NetworkManager() }
-  var networkJob: Job? = null
-
-  override fun newImageLoader(context: Context): ImageLoader {
-    return ImageLoader.Builder(context).components {
-      add(VideoFrameDecoder.Factory())
+    val databaseRepository by lazy {
+        DatabaseRepository(
+            database.directoryDao(),
+            database.serverDao(),
+            database.transferQueueDao(),
+            database.fileDao(),
+            database.fileChunkDao()
+        )
     }
-      .crossfade(true)
-      .build()
-  }
 
-  @OptIn(DelicateCoroutinesApi::class)
-  override fun onCreate() {
-    SingletonImageLoader.setSafe { context ->
-      ImageLoader.Builder(context)
-        .crossfade(true)
-        .build()
-    }
-    appInstance = this
+    val settingsRepository by lazy { SettingsRepository(applicationContext) }
+    val networkManager: NetworkManager by lazy { NetworkManager() }
+    var networkJob: Job? = null
 
-    networkJob = GlobalScope.launch(Dispatchers.IO) {
-      // Ping servers
-      launch {
-        while (true) {
-          networkManager.pingServers(this)
-          delay(45.seconds)
+    override fun newImageLoader(context: Context): ImageLoader {
+        return ImageLoader.Builder(context).components {
+            add(VideoFrameDecoder.Factory())
         }
-      }
-
-      val firstTq = databaseRepository.transferQueueFirst
-      firstTq.collect {
-        value ->
-          networkManager.handleTransferQueueEvent(value)
-      }
+            .crossfade(true)
+            .build()
     }
 
-    super.onCreate()
-  }
+    @OptIn(DelicateCoroutinesApi::class)
+    override fun onCreate() {
+        SingletonImageLoader.setSafe { context ->
+            ImageLoader.Builder(context)
+                .crossfade(true)
+                .build()
+        }
+        appInstance = this
 
-  companion object {
-    lateinit var appInstance: OsmiumApplication
-  }
+        networkJob = GlobalScope.launch(Dispatchers.IO) {
+            // Ping servers
+            launch {
+                while (true) {
+                    networkManager.pingServers(this)
+                    delay(45.seconds)
+                }
+            }
+
+            databaseRepository.transferQueueFirstAvailable.collect { value ->
+                networkManager.handleTransferQueueEvent(value, this)
+            }
+        }
+
+        super.onCreate()
+    }
+
+    companion object {
+        lateinit var appInstance: OsmiumApplication
+    }
 }

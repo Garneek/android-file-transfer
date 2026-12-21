@@ -98,10 +98,10 @@ class ManageServerViewModel(
     if (host.length < 3)
       makeError(R.string.error_host_not_valid)
 
-    var port: Int = 0
+    var port = 0
     try {
       port = portTfState.text.toString().toInt()
-    } catch (e: Exception) {
+    } catch (_: Exception) {
       makeError(R.string.error_port_number)
     }
     if (port !in 1..<65536)

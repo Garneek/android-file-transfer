@@ -14,9 +14,6 @@ import kotlin.io.path.fileSize
 import androidx.compose.runtime.collectAsState
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
-import androidx.lifecycle.viewmodel.CreationExtras
-import androidx.lifecycle.viewmodel.initializer
-import androidx.lifecycle.viewmodel.viewModelFactory
 import com.plat.osmium.utils.defaultDir
 import kotlinx.coroutines.launch
 

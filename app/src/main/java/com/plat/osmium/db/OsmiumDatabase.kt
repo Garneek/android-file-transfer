@@ -5,6 +5,8 @@ import androidx.room3.ColumnTypeConverters
 import androidx.room3.Database
 import androidx.room3.Room
 import androidx.room3.RoomDatabase
+import androidx.sqlite.SQLiteConnection
+import androidx.sqlite.execSQL
 import com.plat.osmium.db.dao.DirectoryDao
 import com.plat.osmium.db.dao.FileChunkDao
 import com.plat.osmium.db.dao.FileDao
@@ -40,8 +42,18 @@ abstract class OsmiumDatabase : RoomDatabase() {
           context.applicationContext,
           OsmiumDatabase::class.java,
           "osmium_database"
-        ).build()
+        ).addCallback(object: Callback() {
+          override suspend fun onOpen(connection: SQLiteConnection) {
+            super.onOpen(connection)
+            connection.execSQL("UPDATE file_chunk SET download_status = 'None' WHERE download_status = 'Downloading'")
+            connection.execSQL("UPDATE file_chunk SET upload_status = 'None' WHERE upload_status = 'Uploading'")
+
+            connection.execSQL("UPDATE file SET is_downloaded = 0 WHERE is_downloaded = 1")
+            connection.execSQL("UPDATE file_chunk SET download_status = 'None' WHERE 1 = 1")
+          }
+        }).build()
         INSTANCE = instance
+
         instance
       }
     }

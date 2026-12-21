@@ -87,8 +87,7 @@ Dane z repozytorium
   fun saveDirectory()
   
   // Dodaj pliki z katalogu do kolejki transferu.
-  fun uploadFiles(dir: Directory) 
-}
+  fun uploadFiles(dir: Directory)
 ```
 
 
@@ -187,9 +186,7 @@ val server: Flow<Server?> = if (editMode) repository.flowServerById(serverId!!) 
   fun askForDeletion() 
 
   // Anuluj usunięcie serwera
-  fun cancelDeletion() 
-
-}
+  fun cancelDeletion()
 ```
 
 ### Fabryka

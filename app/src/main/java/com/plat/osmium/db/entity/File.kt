@@ -3,6 +3,7 @@ package com.plat.osmium.db.entity
 import androidx.room3.ColumnInfo
 import androidx.room3.Entity
 import androidx.room3.ForeignKey
+import androidx.room3.Index
 import androidx.room3.PrimaryKey
 
 enum class UploadState{
@@ -10,6 +11,8 @@ enum class UploadState{
 }
 
 @Entity(
+    tableName = "file",
+    indices = [Index("id"), Index("server_id")],
     foreignKeys = [ForeignKey(
         entity = Server::class,
         parentColumns = arrayOf("id"),
@@ -27,4 +30,5 @@ data class File(
     @ColumnInfo(name = "thumbnail_uri") val thumbnailUri: String?,
     @ColumnInfo(name = "is_downloaded") val isDownloaded: Boolean,
     @ColumnInfo(name = "upload_state") val uploadState: UploadState,
+    @ColumnInfo(name = "transfer_index") val transferIndex: Int = 0,
 )

@@ -1,8 +1,10 @@
 package com.plat.osmium.net
 
+import com.plat.osmium.db.entity.DownloadStatus
 import com.plat.osmium.db.entity.File
 import com.plat.osmium.db.entity.FileChunk
 import com.plat.osmium.db.entity.UploadState
+import com.plat.osmium.db.entity.UploadStatus
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
@@ -55,8 +57,8 @@ fun FilePacket.toDatabaseEntity(
 )
 
 fun FilePacket.toDatabaseFileChunks(
-  isDownloaded: Boolean = false,
-  isUploaded: Boolean = true,
+  downloadStatus: DownloadStatus = DownloadStatus.None,
+  uploadStatus: UploadStatus = UploadStatus.Uploaded,
 ): List<FileChunk> = this.chunks.map {
   chunk ->
   FileChunk(
@@ -64,8 +66,8 @@ fun FilePacket.toDatabaseFileChunks(
     fileId = this.id,
     offset = chunk.offset,
     size = null,
-    isDownloaded = isDownloaded,
-    isUploaded = isUploaded,
+    downloadStatus = downloadStatus,
+    uploadStatus = uploadStatus
   )
 }
 fun ByteArray.toServerMetadata(): ServerMetadata? =

@@ -39,7 +39,6 @@ import com.plat.osmium.R
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.plat.osmium.OsmiumApplication
 import com.plat.osmium.domain.ManageServerViewModel
 import com.plat.osmium.domain.FilePickerViewModel
 import com.plat.osmium.ui.components.ConfirmDeletionDialog

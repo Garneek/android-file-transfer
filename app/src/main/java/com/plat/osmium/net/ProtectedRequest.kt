@@ -10,8 +10,6 @@ import com.android.volley.toolbox.HttpHeaderParser
 import java.security.MessageDigest
 import kotlin.io.encoding.Base64
 import kotlin.random.Random
-
-
 class ProtectedRequest(
   method: Int,
   url: String,
@@ -20,9 +18,7 @@ class ProtectedRequest(
   errorListener: Response.ErrorListener,
   private val body: ByteArray = byteArrayOf(),
 ) : Request<ByteArray>(method, url, errorListener) {
-
   data class Signature(val nonce: String, val signature: String)
-
   private fun getNonce(): String = Base64.UrlSafe.apply {
     withPadding(Base64.PaddingOption.ABSENT)
   }.encode(Random.nextBytes(12))

@@ -38,7 +38,7 @@ def main():
     logger.debug('Loaded config')
     files.find_new_files()
 
-    run_app()
+    # run_app()
     
 def run_app():
     cfg = config.get_config()
@@ -134,10 +134,13 @@ def create_app():
     @authenticate
     def file_chunk(chunk_hash):
         if request.method == "GET":
-            res = files.get_chunk_bytes(chunk_hash)
-            if res is None:
-                abort(404)
-            return res
+            try:
+                res = files.get_chunk_bytes(chunk_hash)
+                if res is None:
+                    abort(404)
+                return res
+            except:
+                return abort(404)
         else:
             data = request.data
             try:
