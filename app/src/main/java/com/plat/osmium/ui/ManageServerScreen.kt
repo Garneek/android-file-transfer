@@ -92,20 +92,18 @@ fun ManageServerScreen(
   ) { padding ->
     val error = manageServerViewModel.error.collectAsState().value
     if (manageServerViewModel.folderPickerOpen.collectAsState().value) {
-      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-        FilePicker(
-          onDismissRequest = {
-            manageServerViewModel.closeFolderPicker()
-          },
-          onConfirm = { fileList ->
-            if (fileList.isNotEmpty())
-              manageServerViewModel.setDirPath(fileList[0].path)
-          },
-          filePickerViewModel = viewModel(
-            factory = FilePickerViewModel.Factory(FilePickerViewModel.Target.Directory)
-          )
+      FilePicker(
+        onDismissRequest = {
+          manageServerViewModel.closeFolderPicker()
+        },
+        onConfirm = { fileList ->
+          if (fileList.isNotEmpty())
+            manageServerViewModel.setDirPath(fileList[0].path)
+        },
+        filePickerViewModel = viewModel(
+          factory = FilePickerViewModel.Factory(FilePickerViewModel.Target.Directory)
         )
-      }
+      )
     } else if (manageServerViewModel.saving.collectAsState().value)
       Dialog(onDismissRequest = {}) {
         ContainedLoadingIndicator(

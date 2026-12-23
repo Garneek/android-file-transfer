@@ -7,9 +7,9 @@ import com.android.volley.ParseError
 import com.android.volley.Request
 import com.android.volley.Response
 import com.android.volley.toolbox.HttpHeaderParser
+import com.plat.osmium.utils.randomString
 import java.security.MessageDigest
 import kotlin.io.encoding.Base64
-import kotlin.random.Random
 class ProtectedRequest(
   method: Int,
   url: String,
@@ -19,14 +19,12 @@ class ProtectedRequest(
   private val body: ByteArray = byteArrayOf(),
 ) : Request<ByteArray>(method, url, errorListener) {
   data class Signature(val nonce: String, val signature: String)
-  private fun getNonce(): String = Base64.UrlSafe.apply {
-    withPadding(Base64.PaddingOption.ABSENT)
-  }.encode(Random.nextBytes(12))
+
 
   private fun sign(
     body: ByteArray,
     password: String,
-    nonce: String = getNonce()
+    nonce: String = randomString()
   ): Signature {
     val md = MessageDigest.getInstance("SHA-512")
     val digest = md.digest((password + nonce).encodeToByteArray() + body)

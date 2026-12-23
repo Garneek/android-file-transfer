@@ -87,4 +87,7 @@
     <string name="order_size_ascending">Size ascending</string>
     <string name="download">Download</string>
     <string name="play">Play</string>
+    <string name="upload_header">Upload files</string>
+    <string name="add_files">Add files</string>
+    <string name="toggle_menu">Toggle Menu</string>
 </resources>

@@ -41,10 +41,12 @@ class DatabaseRepository(
   fun flowServerById(id: Int): Flow<Server?> = serverDao.flowById(id)
   suspend fun serverById(id: Int): Server? = serverDao.byId(id)
 
+  fun flowFilesFromServerUploaded(serverId: Int): Flow<List<File>> = fileDao.fromServerUploaded(serverId)
   fun flowFilesFromServer(serverId: Int): Flow<List<File>> = fileDao.fromServer(serverId)
   suspend fun filesFromServer(serverId: Int): List<File> = fileDao.fromServerNow(serverId)
 
   suspend fun insertFile(dbFile: File) = fileDao.insert(dbFile)
+  suspend fun insertFiles(dbFiles: List<File>) = fileDao.insert(dbFiles)
   suspend fun insertChunks(chunks: List<FileChunk>) = fileChunkDao.insertList(chunks)
   suspend fun fileChunksNotDownloaded(fileId: String) = fileChunkDao.byFileIdNotDownloaded(fileId)
 
@@ -52,6 +54,8 @@ class DatabaseRepository(
   suspend fun deleteTransferQueueElement(transferQueue: TransferQueue) =
     transferQueueDao.delete(transferQueue)
   suspend fun addToTransferQueue(transferQueue: TransferQueue) =
+      transferQueueDao.insert(transferQueue)
+  suspend fun addToTransferQueue(transferQueue: List<TransferQueue>) =
       transferQueueDao.insert(transferQueue)
 
   suspend fun fileChunks(fileId: String) = fileChunkDao.byFileId(fileId)

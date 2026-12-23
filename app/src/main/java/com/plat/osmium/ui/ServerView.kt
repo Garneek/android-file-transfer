@@ -62,7 +62,7 @@ import com.plat.osmium.R
 import com.plat.osmium.db.entity.DownloadStatus
 import com.plat.osmium.db.entity.File
 import com.plat.osmium.domain.ServerDetailsViewModel
-import com.plat.osmium.ui.components.InternalImage
+import com.plat.osmium.ui.components.FileImageVisualisation
 import com.plat.osmium.ui.components.OsmiumTopBar
 import com.plat.osmium.ui.components.UriImage
 import com.plat.osmium.ui.components.VideoPlayer
@@ -72,113 +72,6 @@ import com.plat.osmium.utils.fileSizeFormatter
 import com.plat.osmium.utils.type
 
 const val dialogButtonScale = 1.25f
-
-@Composable
-fun FilePreviewDialog(
-    file: File,
-    viewModel: ServerDetailsViewModel,
-    onDismissRequest: () -> Unit
-) {
-    val t = file.type()
-    val mediaModifier = Modifier.fillMaxWidth()
-    Dialog(onDismissRequest) {
-        Card(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(16.dp),
-            shape = RoundedCornerShape(16.dp)
-        ) {
-            val close = @Composable { h: Dp, v: Dp ->
-                IconButton(
-                    onClick = hapticClick(onDismissRequest),
-                    modifier = Modifier
-                        .padding(horizontal = h, vertical = v)
-                        .scale(dialogButtonScale)
-                ) {
-                    Icon(
-                        painter = painterResource(R.drawable.icon_close),
-                        tint = MaterialTheme.colorScheme.primary,
-                        contentDescription = stringResource(R.string.close),
-                    )
-                }
-            }
-            when (t) {
-                FileType.Image ->
-                    Box(contentAlignment = Alignment.TopEnd) {
-                        UriImage(file.thumbnailUri, modifier = mediaModifier)
-                        close(12.dp, 12.dp)
-                    }
-
-                FileType.Video ->
-                    Column(
-                        verticalArrangement = Arrangement.SpaceBetween,
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                    ) {
-                        val mp = MainActivity.activityInstance.mediaPlayer!!
-                        val ctx = LocalContext.current
-                        val paused = viewModel.paused.collectAsState().value
-                        AndroidView(
-                            factory = {
-                                VideoPlayer(ctx, mp).apply {
-                                    layoutParams =
-                                        FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT)
-                                }
-                            },
-                            modifier = mediaModifier.aspectRatio(mp.videoWidth.toFloat() / mp.videoHeight.toFloat())
-                        )
-                        Row(
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically,
-                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp)
-                        ) {
-                            IconButton(
-                                onClick = hapticClick {
-                                    if (!paused) {
-                                        mp.pause()
-                                        viewModel.setPause(true)
-                                    } else {
-                                        mp.seekTo(0)
-                                        mp.start()
-                                        viewModel.setPause(false)
-                                        viewModel.trackPlaybackPosition()
-                                    }
-                                },
-                                modifier = Modifier
-                                    .scale(dialogButtonScale)
-                            ) {
-                                Icon(
-                                    painter = painterResource(if (!paused) R.drawable.icon_stop else R.drawable.icon_play),
-                                    tint = MaterialTheme.colorScheme.primary,
-                                    contentDescription = stringResource(R.string.close),
-                                )
-                            }
-                            Spacer(Modifier.width(2.dp))
-                            val progress = viewModel.playbackPosition.collectAsState().value
-                            AnimatedVisibility(
-                                paused,
-                                enter = fadeIn(),
-                                exit = fadeOut(),
-                                modifier = Modifier.weight(1f)
-                            ) {
-                                LinearProgressIndicator(progress = { progress })
-                            }
-                            AnimatedVisibility(
-                                !paused,
-                                enter = fadeIn(),
-                                exit = fadeOut(),
-                                modifier = Modifier.weight(1f)
-                            ) {
-                                LinearWavyProgressIndicator(progress = { progress })
-                            }
-                            Spacer(Modifier.width(2.dp))
-                            close(0.dp, 0.dp)
-                        }
-                    }
-                else -> throw RuntimeException("Audio and document file types should not be previewed")
-            }
-        }
-    }
-}
 
 
 @Composable
@@ -381,6 +274,113 @@ fun ServerView(
     }
 }
 
+@Composable
+fun FilePreviewDialog(
+    file: File,
+    viewModel: ServerDetailsViewModel,
+    onDismissRequest: () -> Unit
+) {
+    val t = file.type()
+    val mediaModifier = Modifier.fillMaxWidth()
+    Dialog(onDismissRequest) {
+        Card(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(16.dp),
+            shape = RoundedCornerShape(16.dp)
+        ) {
+            val close = @Composable { h: Dp, v: Dp ->
+                IconButton(
+                    onClick = hapticClick(onDismissRequest),
+                    modifier = Modifier
+                        .padding(horizontal = h, vertical = v)
+                        .scale(dialogButtonScale)
+                ) {
+                    Icon(
+                        painter = painterResource(R.drawable.icon_close),
+                        tint = MaterialTheme.colorScheme.primary,
+                        contentDescription = stringResource(R.string.close),
+                    )
+                }
+            }
+            when (t) {
+                FileType.Image ->
+                    Box(contentAlignment = Alignment.TopEnd) {
+                        UriImage(file.thumbnailUri, modifier = mediaModifier)
+                        close(12.dp, 12.dp)
+                    }
+
+                FileType.Video ->
+                    Column(
+                        verticalArrangement = Arrangement.SpaceBetween,
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                    ) {
+                        val mp = MainActivity.activityInstance.mediaPlayer!!
+                        val ctx = LocalContext.current
+                        val paused = viewModel.paused.collectAsState().value
+                        AndroidView(
+                            factory = {
+                                VideoPlayer(ctx, mp).apply {
+                                    layoutParams =
+                                        FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT)
+                                }
+                            },
+                            modifier = mediaModifier.aspectRatio(mp.videoWidth.toFloat() / mp.videoHeight.toFloat())
+                        )
+                        Row(
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically,
+                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp)
+                        ) {
+                            IconButton(
+                                onClick = hapticClick {
+                                    if (!paused) {
+                                        mp.pause()
+                                        viewModel.setPause(true)
+                                    } else {
+                                        mp.seekTo(0)
+                                        mp.start()
+                                        viewModel.setPause(false)
+                                        viewModel.trackPlaybackPosition()
+                                    }
+                                },
+                                modifier = Modifier
+                                    .scale(dialogButtonScale)
+                            ) {
+                                Icon(
+                                    painter = painterResource(if (!paused) R.drawable.icon_stop else R.drawable.icon_play),
+                                    tint = MaterialTheme.colorScheme.primary,
+                                    contentDescription = stringResource(R.string.close),
+                                )
+                            }
+                            Spacer(Modifier.width(2.dp))
+                            val progress = viewModel.playbackPosition.collectAsState().value
+                            AnimatedVisibility(
+                                paused,
+                                enter = fadeIn(),
+                                exit = fadeOut(),
+                                modifier = Modifier.weight(1f)
+                            ) {
+                                LinearProgressIndicator(progress = { progress })
+                            }
+                            AnimatedVisibility(
+                                !paused,
+                                enter = fadeIn(),
+                                exit = fadeOut(),
+                                modifier = Modifier.weight(1f)
+                            ) {
+                                LinearWavyProgressIndicator(progress = { progress })
+                            }
+                            Spacer(Modifier.width(2.dp))
+                            close(0.dp, 0.dp)
+                        }
+                    }
+                else -> throw RuntimeException("Audio and document file types should not be previewed")
+            }
+        }
+    }
+}
+
 private fun previewFile(file: File, viewModel: ServerDetailsViewModel, fPlaying: File?) {
     if (file.type() != FileType.Audio) viewModel.preview(file)
     else if (fPlaying != file) {
@@ -414,25 +414,7 @@ private fun FileImage(
             onClick = hapticClick { if (!listView) previewFile(file, viewModel, fPlaying) }
         )
     ) {
-        when (t) {
-            FileType.Audio, FileType.Other -> {
-                InternalImage(
-                    painterResource(
-                        when (t) {
-                            FileType.Audio -> R.drawable.img_aud
-                            FileType.Other -> R.drawable.img_file
-                        }
-                    ),
-                    false,
-                    modifier
-                )
-            }
-
-            FileType.Video, FileType.Image -> UriImage(
-                file.thumbnailUri,
-                modifier = modifier,
-            )
-        }
+        FileImageVisualisation(file, modifier)
         if (t == FileType.Audio && fPlaying == file) {
             val progress = viewModel.playbackPosition.collectAsState().value
             CircularWavyProgressIndicator(

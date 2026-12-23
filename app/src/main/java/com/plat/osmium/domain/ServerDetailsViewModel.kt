@@ -61,7 +61,7 @@ class ServerDetailsViewModel(serverId: Int) : ViewModel() {
     val server: Flow<Server?> = repository.flowServerById(serverId)
     val files: Flow<List<File>> =
         order.combine(
-            filters.combine(repository.flowFilesFromServer(serverId)) { filters, v ->
+            filters.combine(repository.flowFilesFromServerUploaded(serverId)) { filters, v ->
                 val im = filters.contains(Filter.Image)
                 val vi = filters.contains(Filter.Video)
                 val au = filters.contains(Filter.Audio)

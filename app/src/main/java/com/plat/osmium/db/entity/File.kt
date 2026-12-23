@@ -32,4 +32,5 @@ data class File(
     @ColumnInfo(name = "download_status") val downloadStatus: DownloadStatus,
     @ColumnInfo(name = "upload_state") val uploadState: UploadState,
     @ColumnInfo(name = "transfer_index") val transferIndex: Int = 0,
+    @ColumnInfo(name = "on_device_path") val onDevicePath: String? = null,
 )

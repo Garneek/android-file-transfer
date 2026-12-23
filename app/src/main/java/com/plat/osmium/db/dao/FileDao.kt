@@ -19,6 +19,9 @@ interface FileDao {
     @Query("SELECT * FROM file WHERE server_id = :serverId")
     fun fromServer(serverId: Int): Flow<List<File>>
 
+    @Query("SELECT * FROM file WHERE server_id = :serverId AND upload_state = 'Uploaded'")
+    fun fromServerUploaded(serverId: Int): Flow<List<File>>
+
     @Query("SELECT * FROM file WHERE server_id = :serverId")
     suspend fun fromServerNow(serverId: Int): List<File>
 
@@ -31,6 +34,9 @@ interface FileDao {
 
     @Insert
     suspend fun insert(file: File)
+
+    @Insert
+    suspend fun insert(files: List<File>)
 
     @Delete
     suspend fun delete(file: File)

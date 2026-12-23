@@ -59,6 +59,8 @@ interface TransferQueueDao {
     @Insert
     suspend fun insert(transferQueue: TransferQueue)
 
+    @Insert
+    suspend fun insert(transferQueue: List<TransferQueue>)
     @Delete
     suspend fun delete(transferQueue: TransferQueue)
 }

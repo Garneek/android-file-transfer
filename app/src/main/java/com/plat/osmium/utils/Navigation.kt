@@ -1,6 +1,5 @@
 package com.plat.osmium.utils
 
-import com.plat.osmium.MainActivity
 import kotlinx.serialization.Serializable
 
 @Serializable
@@ -14,6 +13,9 @@ data class ServerScreen(val id: Int)
 
 @Serializable
 data class ServerSettingsScreen(val id: Int)
+
+@Serializable
+data class UploadScreen(val id: Int)
 
 @Serializable
 object UserSettingsScreen
@@ -45,4 +47,3 @@ fun Any.navbarIndex() =
         is UserSettingsScreen -> 2
         else -> 0
     }
-

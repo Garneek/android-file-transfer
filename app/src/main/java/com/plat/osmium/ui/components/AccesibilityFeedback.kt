@@ -8,55 +8,69 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
 
 @Composable
-fun clickAudio(function: () -> Unit): () -> Unit {
-  val audioManager = LocalContext.current.getSystemService(Context.AUDIO_SERVICE) as AudioManager
-  return {
-    audioManager.playSoundEffect(AudioManager.FX_KEY_CLICK, 1.0f)
-    function()
-  }
+fun <T> clickAudio(function: (T) -> Unit): (T) -> Unit {
+    val audioManager = LocalContext.current.getSystemService(Context.AUDIO_SERVICE) as AudioManager
+    return { x ->
+        audioManager.playSoundEffect(AudioManager.FX_KEY_CLICK, 1.0f)
+        function(x)
+    }
+}
+
+@Composable
+fun <T> hapticClickGeneric(function: (T) -> Unit): (T) -> Unit {
+    val haptics = LocalHapticFeedback.current
+    return clickAudio { x ->
+        haptics.performHapticFeedback(HapticFeedbackType.ContextClick)
+        function(x)
+    }
 }
 
 @Composable
 fun hapticClick(function: () -> Unit): () -> Unit {
-  val haptics = LocalHapticFeedback.current
-  return clickAudio {
-    haptics.performHapticFeedback(HapticFeedbackType.ContextClick)
-    function()
-  }
+    val haptics = LocalHapticFeedback.current
+    val cb = clickAudio<Unit> {
+        haptics.performHapticFeedback(HapticFeedbackType.ContextClick)
+        function()
+    }
+    return { cb(Unit) }
 }
 
 @Composable
 fun hapticLongPress(function: () -> Unit): () -> Unit {
-  val haptics = LocalHapticFeedback.current
-  return clickAudio {
-    haptics.performHapticFeedback(HapticFeedbackType.LongPress)
-    function()
-  }
+    val haptics = LocalHapticFeedback.current
+    val cb = clickAudio<Unit> {
+        haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+        function()
+    }
+    return { cb(Unit) }
 }
 
 @Composable
 fun hapticConfirm(function: () -> Unit): () -> Unit {
-  val haptics = LocalHapticFeedback.current
-  return clickAudio {
-    haptics.performHapticFeedback(HapticFeedbackType.Confirm)
-    function()
-  }
+    val haptics = LocalHapticFeedback.current
+    val cb = clickAudio<Unit> {
+        haptics.performHapticFeedback(HapticFeedbackType.Confirm)
+        function()
+    }
+    return { cb(Unit) }
 }
 
 @Composable
 fun hapticReject(function: () -> Unit): () -> Unit {
-  val haptics = LocalHapticFeedback.current
-  return clickAudio {
-    haptics.performHapticFeedback(HapticFeedbackType.Reject)
-    function()
-  }
+    val haptics = LocalHapticFeedback.current
+    val cb = clickAudio<Unit> {
+        haptics.performHapticFeedback(HapticFeedbackType.Reject)
+        function()
+    }
+    return { cb(Unit) }
 }
 
 @Composable
 fun withHapticFeedback(type: HapticFeedbackType, function: () -> Unit): () -> Unit {
-  val haptics = LocalHapticFeedback.current
-  return clickAudio {
-    haptics.performHapticFeedback(type)
-    function()
-  }
+    val haptics = LocalHapticFeedback.current
+    val cb = clickAudio<Unit> {
+        haptics.performHapticFeedback(type)
+        function()
+    }
+    return { cb(Unit) }
 }

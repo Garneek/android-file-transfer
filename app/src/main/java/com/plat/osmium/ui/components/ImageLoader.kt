@@ -15,7 +15,32 @@ import androidx.compose.ui.res.stringResource
 import coil3.compose.AsyncImagePainter
 import coil3.compose.rememberAsyncImagePainter
 import com.plat.osmium.R
-import java.io.File
+import com.plat.osmium.db.entity.File
+import com.plat.osmium.utils.FileType
+import com.plat.osmium.utils.type
+
+@Composable
+fun FileImageVisualisation(file: File, modifier: Modifier = Modifier){
+    when (val t = file.type()) {
+            FileType.Audio, FileType.Other -> {
+                InternalImage(
+                    painterResource(
+                        when (t) {
+                            FileType.Audio -> R.drawable.img_aud
+                            FileType.Other -> R.drawable.img_file
+                        }
+                    ),
+                    false,
+                    modifier
+                )
+            }
+
+            FileType.Video, FileType.Image -> UriImage(
+                file.thumbnailUri,
+                modifier = modifier,
+            )
+        }
+}
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -52,7 +77,7 @@ fun UriImage(image: String?, modifier: Modifier = Modifier) {
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun ImageLoader(
-    file: File,
+    file: java.io.File,
     modifier: Modifier = Modifier,
 ) {
     if (file.isDirectory) InternalImage(

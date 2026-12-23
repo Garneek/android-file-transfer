@@ -6,22 +6,26 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.runtime.Composable
 import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
 import com.plat.osmium.db.entity.File
-import com.plat.osmium.db.entity.Server
 import com.plat.osmium.domain.ManageServerViewModel
 import com.plat.osmium.domain.ServerDetailsViewModel
+import com.plat.osmium.domain.UploadViewModel
 import com.plat.osmium.domain.UserSettingsViewModel
 import com.plat.osmium.ui.ManageServerScreen
 import com.plat.osmium.ui.OtherScreen
 import com.plat.osmium.ui.ServerView
 import com.plat.osmium.ui.ServersListScreen
+import com.plat.osmium.ui.UploadScreen
 import com.plat.osmium.ui.UserSettingsScreen
 import com.plat.osmium.ui.components.OsmiumBottomNavbar
 import com.plat.osmium.ui.theme.OsmiumTheme
@@ -30,6 +34,7 @@ import com.plat.osmium.utils.MainScreen
 import com.plat.osmium.utils.OtherScreen
 import com.plat.osmium.utils.ServerScreen
 import com.plat.osmium.utils.ServerSettingsScreen
+import com.plat.osmium.utils.UploadScreen
 import com.plat.osmium.utils.UserSettingsScreen
 import com.plat.osmium.utils.navInjection
 import com.plat.osmium.utils.navbarIndex
@@ -41,8 +46,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         activityInstance = this
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R)
-            requestStorageAccess(this)
+        requestStorageAccess(this)
 
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
@@ -86,7 +90,13 @@ class MainActivity : ComponentActivity() {
 private fun OsmiumApp(navController: NavHostController = rememberNavController()) {
     NavHost(
         navController = navController,
-        startDestination = MainScreen,
+        startDestination = MainScreen,// UploadScreen(1),
+        enterTransition = { slideInHorizontally() },
+        exitTransition = { slideOutHorizontally() },
+        popEnterTransition = { slideInHorizontally() },
+        popExitTransition = { slideOutHorizontally() },
+        predictivePopEnterTransition = { slideInHorizontally() },
+        predictivePopExitTransition = { slideOutHorizontally() },
     ) {
         val navBack = { from: Any -> unitNavInjection(from) { navController.navigateUp() } }
         val canNavBack = { navController.previousBackStackEntry != null }
@@ -134,11 +144,23 @@ private fun OsmiumApp(navController: NavHostController = rememberNavController()
                     )
                 ),
                 navBack = navBack(ServerScreen),
+                navUpload = unitNavInjection(ServerScreen) { navController.navigate(UploadScreen(sid)) },
                 canNavBack = canNavBack(),
                 navServerSettings = unitNavInjection(ServerScreen) {
                     navController.navigate(ServerSettingsScreen(sid))
                 },
                 bottomNavbar = { BottomNavbar(ServerScreen) }
+            )
+        }
+
+        composable<UploadScreen> { backStackEntry ->
+            val screen: UploadScreen = backStackEntry.toRoute()
+            val sid = screen.id
+            UploadScreen(
+                viewModel = viewModel(factory = UploadViewModel.Factory(sid)),
+                navBack = navBack(UploadScreen),
+                canNavBack = canNavBack(),
+                bottomNavbar = { BottomNavbar(UploadScreen) },
             )
         }
 
