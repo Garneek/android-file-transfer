@@ -2,7 +2,6 @@ package com.plat.osmium.ui
 
 import android.view.ViewGroup.LayoutParams.MATCH_PARENT
 import android.widget.FrameLayout
-import android.widget.Space
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -89,7 +88,7 @@ fun FilePreviewDialog(
                 .padding(16.dp),
             shape = RoundedCornerShape(16.dp)
         ) {
-            val close = @Composable { h: Dp, v: Dp  ->
+            val close = @Composable { h: Dp, v: Dp ->
                 IconButton(
                     onClick = hapticClick(onDismissRequest),
                     modifier = Modifier
@@ -155,10 +154,20 @@ fun FilePreviewDialog(
                             }
                             Spacer(Modifier.width(2.dp))
                             val progress = viewModel.playbackPosition.collectAsState().value
-                            AnimatedVisibility(paused, enter = fadeIn(), exit = fadeOut(),  modifier = Modifier.weight(1f)) {
+                            AnimatedVisibility(
+                                paused,
+                                enter = fadeIn(),
+                                exit = fadeOut(),
+                                modifier = Modifier.weight(1f)
+                            ) {
                                 LinearProgressIndicator(progress = { progress })
                             }
-                            AnimatedVisibility(!paused, enter = fadeIn(), exit = fadeOut(),  modifier = Modifier.weight(1f)) {
+                            AnimatedVisibility(
+                                !paused,
+                                enter = fadeIn(),
+                                exit = fadeOut(),
+                                modifier = Modifier.weight(1f)
+                            ) {
                                 LinearWavyProgressIndicator(progress = { progress })
                             }
                             Spacer(Modifier.width(2.dp))
@@ -248,6 +257,7 @@ fun ServerView(
             val files = serverViewModel.files.collectAsState(listOf()).value
             serverViewModel.prepareThumbnails(server, files)
             val listView = serverViewModel.listView.collectAsState().value
+            val fPlaying = serverViewModel.filePlaying.collectAsState().value
             if (listView)
                 LazyColumn(
                     modifier = Modifier
@@ -271,9 +281,9 @@ fun ServerView(
                             modifier = Modifier
                                 .padding(horizontal = 8.dp)
                                 .animateItem(),
-                            onClick = hapticClick { serverViewModel.preview(file) },
+                            onClick = hapticClick { previewFile(file, serverViewModel, fPlaying) },
                             leadingContent = {
-                                FileImage(file, imageModifier, serverViewModel)
+                                FileImage(file, imageModifier, serverViewModel, true)
                             },
                             trailingContent = {
                                 DownloadButton(file, serverViewModel)
@@ -290,6 +300,9 @@ fun ServerView(
                             },
                         )
                         Spacer(Modifier.height(1.dp))
+                    }
+                    item(key = -3) {
+                        Spacer(Modifier.height(15.dp))
                     }
                 }
             else
@@ -360,17 +373,36 @@ fun ServerView(
                             }
                         }
                     }
+                    item(key = -3) {
+                        Spacer(Modifier.height(8.dp))
+                    }
                 }
         }
     }
 }
 
+private fun previewFile(file: File, viewModel: ServerDetailsViewModel, fPlaying: File?) {
+    if (file.type() != FileType.Audio) viewModel.preview(file)
+    else if (fPlaying != file) {
+        viewModel.playbackJob?.cancel()
+        MainActivity.activityInstance.dropMediaPlayer()
+        MainActivity.activityInstance.preparePlayer(file)
+        MainActivity.activityInstance.mediaPlayer!!.start()
+        viewModel.playFile(file)
+        viewModel.trackPlaybackPosition()
+    } else {
+        viewModel.playbackJob?.cancel()
+        MainActivity.activityInstance.dropMediaPlayer()
+        viewModel.playFile(null)
+    }
+}
 
 @Composable
 private fun FileImage(
     file: File,
     modifier: Modifier = Modifier,
-    viewModel: ServerDetailsViewModel
+    viewModel: ServerDetailsViewModel,
+    listView: Boolean = false
 ) {
     val t = file.type()
     val fPlaying = viewModel.filePlaying.collectAsState().value
@@ -379,21 +411,7 @@ private fun FileImage(
         contentAlignment = Alignment.Center,
         modifier = modifier.clickable(
             enabled = t != FileType.Other,
-            onClick = hapticClick {
-                if (t != FileType.Audio) viewModel.preview(file)
-                else if (fPlaying != file) {
-                    viewModel.playbackJob?.cancel()
-                    MainActivity.activityInstance.dropMediaPlayer()
-                    MainActivity.activityInstance.preparePlayer(file)
-                    MainActivity.activityInstance.mediaPlayer!!.start()
-                    viewModel.playFile(file)
-                    viewModel.trackPlaybackPosition()
-                } else {
-                    viewModel.playbackJob?.cancel()
-                    MainActivity.activityInstance.dropMediaPlayer()
-                    viewModel.playFile(null)
-                }
-            }
+            onClick = hapticClick { if (!listView) previewFile(file, viewModel, fPlaying) }
         )
     ) {
         when (t) {
@@ -417,7 +435,11 @@ private fun FileImage(
         }
         if (t == FileType.Audio && fPlaying == file) {
             val progress = viewModel.playbackPosition.collectAsState().value
-            CircularWavyProgressIndicator(progress = { progress }, modifier = Modifier.scale(1.75f))
+            CircularWavyProgressIndicator(
+                progress = { progress }, modifier = Modifier.scale(
+                    if (listView) 1.0f else 1.75f
+                )
+            )
         }
         val playIcon = @Composable {
             Icon(
@@ -558,5 +580,4 @@ private fun OrderTab(
         }
     }
     Spacer(Modifier.height(8.dp))
-
 }
