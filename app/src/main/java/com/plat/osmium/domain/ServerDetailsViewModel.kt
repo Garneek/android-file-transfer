@@ -136,8 +136,15 @@ class ServerDetailsViewModel(serverId: Int) : ViewModel() {
     private val _playbackPosition: MutableStateFlow<Float> = MutableStateFlow(0f)
     val playbackPosition: StateFlow<Float> = _playbackPosition.asStateFlow()
 
+    private val _paused: MutableStateFlow<Boolean> = MutableStateFlow(false)
+    val paused: StateFlow<Boolean> = _paused.asStateFlow()
+
     fun playFile(file: File?) {
         _filePlaying.value = file
+    }
+
+    fun setPause(p: Boolean) {
+        _paused.value = p
     }
 
     var playbackJob: Job? = null
@@ -152,8 +159,12 @@ class ServerDetailsViewModel(serverId: Int) : ViewModel() {
                         break
                     }
                     if (!mp.isPlaying) {
-                        _playbackPosition.value = 0f
-                        _filePlaying.value = null
+                        if (filePlaying.value?.type() != FileType.Video){
+                            _filePlaying.value = null
+                            _playbackPosition.value = 0f
+                        }
+                        else
+                            _paused.value = true
                         break
                     }
 

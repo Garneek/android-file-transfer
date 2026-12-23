@@ -1,8 +1,11 @@
 package com.plat.osmium.ui
 
-import android.media.MediaPlayer
-import android.util.Log
+import android.view.ViewGroup.LayoutParams.MATCH_PARENT
+import android.widget.FrameLayout
+import android.widget.Space
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -43,7 +46,6 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -52,9 +54,10 @@ import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.viewinterop.AndroidView
 import androidx.compose.ui.window.Dialog
-import androidx.core.net.toUri
 import com.plat.osmium.MainActivity
 import com.plat.osmium.R
 import com.plat.osmium.db.entity.DownloadStatus
@@ -63,6 +66,7 @@ import com.plat.osmium.domain.ServerDetailsViewModel
 import com.plat.osmium.ui.components.InternalImage
 import com.plat.osmium.ui.components.OsmiumTopBar
 import com.plat.osmium.ui.components.UriImage
+import com.plat.osmium.ui.components.VideoPlayer
 import com.plat.osmium.ui.components.hapticClick
 import com.plat.osmium.utils.FileType
 import com.plat.osmium.utils.fileSizeFormatter
@@ -71,13 +75,9 @@ import com.plat.osmium.utils.type
 const val dialogButtonScale = 1.25f
 
 @Composable
-fun VideoPreview(file: File, modifier: Modifier) {
-
-}
-
-@Composable
 fun FilePreviewDialog(
     file: File,
+    viewModel: ServerDetailsViewModel,
     onDismissRequest: () -> Unit
 ) {
     val t = file.type()
@@ -89,16 +89,11 @@ fun FilePreviewDialog(
                 .padding(16.dp),
             shape = RoundedCornerShape(16.dp)
         ) {
-            Box(contentAlignment = Alignment.TopEnd) {
-                when (t) {
-                    FileType.Image -> UriImage(file.thumbnailUri, modifier = mediaModifier)
-                    FileType.Video -> VideoPreview(file, mediaModifier)
-                    else -> throw RuntimeException("Audio and document file types should not be previewed")
-                }
+            val close = @Composable { h: Dp, v: Dp  ->
                 IconButton(
                     onClick = hapticClick(onDismissRequest),
                     modifier = Modifier
-                        .padding(12.dp)
+                        .padding(horizontal = h, vertical = v)
                         .scale(dialogButtonScale)
                 ) {
                     Icon(
@@ -108,11 +103,74 @@ fun FilePreviewDialog(
                     )
                 }
             }
+            when (t) {
+                FileType.Image ->
+                    Box(contentAlignment = Alignment.TopEnd) {
+                        UriImage(file.thumbnailUri, modifier = mediaModifier)
+                        close(12.dp, 12.dp)
+                    }
+
+                FileType.Video ->
+                    Column(
+                        verticalArrangement = Arrangement.SpaceBetween,
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                    ) {
+                        val mp = MainActivity.activityInstance.mediaPlayer!!
+                        val ctx = LocalContext.current
+                        val paused = viewModel.paused.collectAsState().value
+                        AndroidView(
+                            factory = {
+                                VideoPlayer(ctx, mp).apply {
+                                    layoutParams =
+                                        FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT)
+                                }
+                            },
+                            modifier = mediaModifier.aspectRatio(mp.videoWidth.toFloat() / mp.videoHeight.toFloat())
+                        )
+                        Row(
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically,
+                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp)
+                        ) {
+                            IconButton(
+                                onClick = hapticClick {
+                                    if (!paused) {
+                                        mp.pause()
+                                        viewModel.setPause(true)
+                                    } else {
+                                        mp.seekTo(0)
+                                        mp.start()
+                                        viewModel.setPause(false)
+                                        viewModel.trackPlaybackPosition()
+                                    }
+                                },
+                                modifier = Modifier
+                                    .scale(dialogButtonScale)
+                            ) {
+                                Icon(
+                                    painter = painterResource(if (!paused) R.drawable.icon_stop else R.drawable.icon_play),
+                                    tint = MaterialTheme.colorScheme.primary,
+                                    contentDescription = stringResource(R.string.close),
+                                )
+                            }
+                            Spacer(Modifier.width(2.dp))
+                            val progress = viewModel.playbackPosition.collectAsState().value
+                            AnimatedVisibility(paused, enter = fadeIn(), exit = fadeOut(),  modifier = Modifier.weight(1f)) {
+                                LinearProgressIndicator(progress = { progress })
+                            }
+                            AnimatedVisibility(!paused, enter = fadeIn(), exit = fadeOut(),  modifier = Modifier.weight(1f)) {
+                                LinearWavyProgressIndicator(progress = { progress })
+                            }
+                            Spacer(Modifier.width(2.dp))
+                            close(0.dp, 0.dp)
+                        }
+                    }
+                else -> throw RuntimeException("Audio and document file types should not be previewed")
+            }
         }
     }
-
-
 }
+
 
 @Composable
 fun ServerView(
@@ -127,18 +185,25 @@ fun ServerView(
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     val server = serverViewModel.server.collectAsState(null).value
     val previewing = serverViewModel.previewing.collectAsState().value
-
+    val playing = serverViewModel.filePlaying.collectAsState().value
     if (previewing != null) {
         if (previewing.thumbnailUri != null) {
             val isVideo = previewing.type() == FileType.Video
-            if (isVideo && MainActivity.activityInstance.mediaPlayer == null) {
-                MainActivity.activityInstance.mediaPlayer = MediaPlayer.create(
-                    LocalContext.current,
-                    java.io.File(previewing.thumbnailUri).toUri()
-                )
+            if (isVideo && playing != previewing) {
+                serverViewModel.playbackJob?.cancel()
+                MainActivity.activityInstance.dropMediaPlayer()
+                MainActivity.activityInstance.preparePlayer(previewing)
+                MainActivity.activityInstance.mediaPlayer!!.start()
+                serverViewModel.setPause(false)
+                serverViewModel.playFile(previewing)
+                serverViewModel.trackPlaybackPosition()
             }
-            FilePreviewDialog(previewing) {
-                if (isVideo) MainActivity.activityInstance.dropMediaPlayer()
+            FilePreviewDialog(previewing, serverViewModel) {
+                if (isVideo) {
+                    serverViewModel.playbackJob?.cancel()
+                    MainActivity.activityInstance.dropMediaPlayer()
+                    serverViewModel.playFile(null)
+                }
                 serverViewModel.preview(null)
             }
         }
@@ -195,7 +260,6 @@ fun ServerView(
                     item(key = -1) {
                         OrderTab(serverViewModel, true, modifier.animateItem())
                     }
-
                     items(files.size, key = { idx -> files[idx].id }) { idx ->
                         val file = files[idx]
                         val imageModifier = Modifier
@@ -366,6 +430,7 @@ private fun FileImage(
         when (t) {
             FileType.Audio ->
                 if (fPlaying != file) playIcon()
+
             FileType.Video -> playIcon()
             else -> {}
         }
