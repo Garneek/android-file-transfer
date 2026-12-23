@@ -1,19 +1,20 @@
 package com.plat.osmium
 
+import android.media.MediaPlayer
 import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
-import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
-import com.plat.osmium.R
+import androidx.navigation.toRoute
+import com.plat.osmium.db.entity.File
+import com.plat.osmium.db.entity.Server
 import com.plat.osmium.domain.ManageServerViewModel
 import com.plat.osmium.domain.ServerDetailsViewModel
 import com.plat.osmium.domain.UserSettingsViewModel
@@ -22,39 +23,22 @@ import com.plat.osmium.ui.OtherScreen
 import com.plat.osmium.ui.ServerView
 import com.plat.osmium.ui.ServersListScreen
 import com.plat.osmium.ui.UserSettingsScreen
-import com.plat.osmium.ui.components.ErrorDialog
 import com.plat.osmium.ui.components.OsmiumBottomNavbar
-
 import com.plat.osmium.ui.theme.OsmiumTheme
+import com.plat.osmium.utils.AddServerScreen
+import com.plat.osmium.utils.MainScreen
+import com.plat.osmium.utils.OtherScreen
+import com.plat.osmium.utils.ServerScreen
+import com.plat.osmium.utils.ServerSettingsScreen
+import com.plat.osmium.utils.UserSettingsScreen
+import com.plat.osmium.utils.navInjection
+import com.plat.osmium.utils.navbarIndex
 import com.plat.osmium.utils.requestStorageAccess
-import kotlinx.coroutines.flow.MutableStateFlow
-
-enum class OsmiumScreen {
-    ServerList,
-    AddServer,
-    ServerDetails,
-    ServerSettings,
-    UserSettings,
-    Other,
-}
-
-// Which bottom navbar item does the screen belong to
-// 0 - Servers
-// 1 - Transfers
-// 2 - Settings
-fun getDestinationNavbarIndex(screen: String?): Int {
-    return when (screen) {
-        OsmiumScreen.ServerList.name -> 0
-        OsmiumScreen.AddServer.name -> 0
-        OsmiumScreen.ServerDetails.name -> 0
-        OsmiumScreen.ServerSettings.name -> 0
-        OsmiumScreen.UserSettings.name -> 2
-        OsmiumScreen.Other.name -> 1
-        else -> 0
-    }
-}
+import com.plat.osmium.utils.unitNavInjection
 
 class MainActivity : ComponentActivity() {
+    var mediaPlayer: MediaPlayer? = null
+
     override fun onCreate(savedInstanceState: Bundle?) {
         activityInstance = this
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R)
@@ -70,119 +54,128 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    fun dropMediaPlayer() {
+        mediaPlayer?.stop()
+        mediaPlayer?.release()
+        mediaPlayer = null
+    }
+
+    fun preparePlayer(file: File) {
+        if (file.thumbnailUri != null) {
+            if (mediaPlayer == null) {
+                mediaPlayer = MediaPlayer()
+                mediaPlayer!!.setDataSource(file.thumbnailUri)
+                mediaPlayer!!.prepare()
+            }
+        }
+    }
+
+
+    override fun onStop() {
+        dropMediaPlayer()
+
+        super.onStop()
+    }
+
     companion object {
         lateinit var activityInstance: MainActivity
     }
 }
 
-
 @Composable
 private fun OsmiumApp(navController: NavHostController = rememberNavController()) {
     NavHost(
         navController = navController,
-        startDestination = OsmiumScreen.ServerList.name,
+        startDestination = MainScreen,
     ) {
-        // possibly sus
-        val serverId: MutableStateFlow<Int?> = MutableStateFlow(null)
+        val navBack = { from: Any -> unitNavInjection(from) { navController.navigateUp() } }
+        val canNavBack = { navController.previousBackStackEntry != null }
 
         @Composable
-        fun BottomNavbar() {
+        fun BottomNavbar(from: Any) {
+            val idx = from.navbarIndex()
             OsmiumBottomNavbar(
-                getDestinationNavbarIndex(navController.currentDestination?.route),
-                {
-                    navController.navigate(OsmiumScreen.ServerList.name)
+                idx,
+                unitNavInjection(from) {
+                    navController.navigate(MainScreen)
                     while (navController.previousBackStackEntry != null)
                         navController.popBackStack()
-                }, {
-                    navController.navigate(OsmiumScreen.Other.name)
-                }, {
-                    navController.navigate(OsmiumScreen.UserSettings.name)
-                })
-        }
-
-        composable(route = OsmiumScreen.ServerList.name) {
-            ServersListScreen(
-                navBack = { navController.navigateUp() },
-                canNavBack = navController.previousBackStackEntry != null,
-                navServer = { id ->
-                    serverId.value = id
-                    navController.navigate(OsmiumScreen.ServerDetails.name)
                 },
-                navAddServer = { navController.navigate(OsmiumScreen.AddServer.name) },
-                bottomNavbar = { BottomNavbar() }
+                unitNavInjection(from) { navController.navigate(OtherScreen) },
+                unitNavInjection(from) { navController.navigate(UserSettingsScreen) }
             )
         }
 
-        composable(route = OsmiumScreen.AddServer.name) {
+        composable<MainScreen> {
+            ServersListScreen(
+                navBack = navBack(MainScreen),
+                canNavBack = canNavBack(),
+                navServer = navInjection(MainScreen) { id -> navController.navigate(ServerScreen(id)) },
+                navAddServer = unitNavInjection(MainScreen) { navController.navigate(AddServerScreen) },
+                bottomNavbar = { BottomNavbar(MainScreen) }
+            )
+        }
+
+        composable<AddServerScreen> {
             ManageServerScreen(
-                navBack = { navController.navigateUp() },
-                canNavBack = navController.previousBackStackEntry != null,
-                bottomNavbar = { BottomNavbar() }
+                navBack = navBack(AddServerScreen),
+                canNavBack = canNavBack(),
+                bottomNavbar = { BottomNavbar(AddServerScreen) }
             )
         }
 
-        composable(route = OsmiumScreen.ServerDetails.name) {
-            val sid = serverId.collectAsState().value
-            if (sid != null)
-                ServerView(
-                    serverViewModel = viewModel(
-                        factory = ServerDetailsViewModel.Factory(
-                            serverId = sid,
-                        )
-                    ),
-                    navBack = {
-                        navController.navigateUp()
-                    },
-                    navServerSettings = { navController.navigate(OsmiumScreen.ServerSettings.name) },
-                    canNavBack = navController.previousBackStackEntry != null,
-                    bottomNavbar = { BottomNavbar() }
-                )
-            else
-                ErrorDialog(
-                    { navController.navigateUp() },
-                    error = stringResource(R.string.error_no_server_chosen)
-                )
+        composable<ServerScreen> { backStackEntry ->
+            val screen: ServerScreen = backStackEntry.toRoute()
+            val sid = screen.id
+            ServerView(
+                serverViewModel = viewModel(
+                    factory = ServerDetailsViewModel.Factory(
+                        serverId = sid,
+                    )
+                ),
+                navBack = navBack(ServerScreen),
+                canNavBack = canNavBack(),
+                navServerSettings = unitNavInjection(ServerScreen) {
+                    navController.navigate(ServerSettingsScreen(sid))
+                },
+                bottomNavbar = { BottomNavbar(ServerScreen) }
+            )
         }
 
-        composable(route = OsmiumScreen.ServerSettings.name) {
-            val sid = serverId.collectAsState().value
-            if (sid != null)
-                ManageServerScreen(
-                    navBack = { navController.navigateUp() },
-                    canNavBack = navController.previousBackStackEntry != null,
-                    bottomNavbar = { BottomNavbar() },
-                    manageServerViewModel = viewModel(
-                        factory = ManageServerViewModel.Factory(sid)
-                    ),
-                    navHome = {
-                        navController.navigate(OsmiumScreen.ServerList.name)
-                        while (navController.previousBackStackEntry != null)
-                            navController.popBackStack()
-                    }
-                )
-            else
-                ErrorDialog(
-                    { navController.navigateUp() },
-                    error = stringResource(R.string.error_no_server_chosen)
-                )
+        composable<ServerSettingsScreen> { backStackEntry ->
+            val screen: ServerScreen = backStackEntry.toRoute()
+            val sid = screen.id
+            ManageServerScreen(
+                navBack = navBack(ServerSettingsScreen),
+                canNavBack = canNavBack(),
+                bottomNavbar = { BottomNavbar(ServerSettingsScreen) },
+                manageServerViewModel = viewModel(
+                    factory = ManageServerViewModel.Factory(sid)
+                ),
+                navHome = unitNavInjection(ServerSettingsScreen) {
+                    navController.navigate(MainScreen)
+                    while (navController.previousBackStackEntry != null)
+                        navController.popBackStack()
+                }
+            )
         }
 
-        composable(route = OsmiumScreen.UserSettings.name) {
+        composable<UserSettingsScreen> {
             UserSettingsScreen(
-                navBack = { navController.navigateUp() },
-                canNavBack = navController.previousBackStackEntry != null,
-                bottomNavbar = { BottomNavbar() },
+                navBack = navBack(UserSettingsScreen),
+                canNavBack = canNavBack(),
+                bottomNavbar = { BottomNavbar(UserSettingsScreen) },
                 userSettingsViewModel = viewModel(
                     factory = UserSettingsViewModel.Factory()
                 ),
             )
         }
 
-        composable(route = OsmiumScreen.Other.name) {
+        composable<OtherScreen> {
             OtherScreen(
-                navBack = { navController.navigateUp() },
-                canNavBack = navController.previousBackStackEntry != null,
-                bottomNavbar = { BottomNavbar() }
+                navBack = navBack(OtherScreen),
+                canNavBack = canNavBack(),
+                bottomNavbar = { BottomNavbar(OtherScreen) }
             )
         }
     }

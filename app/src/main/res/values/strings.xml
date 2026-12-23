@@ -79,4 +79,12 @@
     <string name="settings_default_download_directory">Default Download Directory</string>
     <string name="settings_setting_on">On</string>
     <string name="settings_setting_off">Off</string>
+    <string name="selected">Selected</string>
+    <string name="change_ordering">Change order</string>
+    <string name="order_name">Name</string>
+    <string name="order_name_asc">Name ascending</string>
+    <string name="order_size">Size</string>
+    <string name="order_size_ascending">Size ascending</string>
+    <string name="download">Download</string>
+    <string name="play">Play</string>
 </resources>

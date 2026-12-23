@@ -145,13 +145,6 @@ fun OtherScreen(
                         modifier = Modifier.width(300.dp),
                         maxLines = 1
                     )
-                    TextButton(
-                        onClick = {
-                            vm.download(files[idx])
-                        }
-                    ) {
-                        Text("download")
-                    }
                 }
             }
             items(tq.size) { idx ->

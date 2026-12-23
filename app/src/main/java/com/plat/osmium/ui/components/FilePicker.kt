@@ -183,7 +183,7 @@ fun FileList(
                             filePickerViewModel.goToDirectory(file.first)
                         }
                     },
-                    onLongClick = {
+                    onLongClick = hapticLongPress {
                         if (!selectMode && selectable) {
                             enableSelectMode()
                             filePickerViewModel.selectFile(idx)

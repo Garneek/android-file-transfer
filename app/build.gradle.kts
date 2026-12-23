@@ -33,10 +33,10 @@ android {
   buildTypes {
     release {
       signingConfig = signingConfigs.getByName("release")
-      isMinifyEnabled = false
-      isShrinkResources = false
-//      isMinifyEnabled = true
-//      isShrinkResources = true
+//      isMinifyEnabled = false
+//      isShrinkResources = false
+      isMinifyEnabled = true
+      isShrinkResources = true
       proguardFiles.add(getDefaultProguardFile("proguard-android-optimize.txt"))
       optimization {
         enable = true

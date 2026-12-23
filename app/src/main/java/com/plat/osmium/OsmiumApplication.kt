@@ -24,8 +24,7 @@ import kotlin.time.Duration.Companion.seconds
 // flow to sf
 // Textfieldstate
 // File picker vm error, selectMode
-// Coroutine Dispatchers.IO
-// Reset chunks status to None on create
+// ServerDetailsViewModel.removeFile()
 
 class OsmiumApplication : Application(), SingletonImageLoader.Factory {
     val database by lazy { OsmiumDatabase.getDatabase(applicationContext) }

@@ -3,6 +3,7 @@ package com.plat.osmium.net
 import com.plat.osmium.db.entity.DownloadStatus
 import com.plat.osmium.db.entity.File
 import com.plat.osmium.db.entity.FileChunk
+import com.plat.osmium.db.entity.Server
 import com.plat.osmium.db.entity.UploadState
 import com.plat.osmium.db.entity.UploadStatus
 import kotlinx.serialization.SerialName
@@ -41,18 +42,18 @@ data class FilePacket(
 )
 
 fun FilePacket.toDatabaseEntity(
-  serverId: Int,
+  server: Server,
   isDownloaded: Boolean = false,
   uploadState: UploadState = UploadState.Uploaded
 ): File = File(
   id = this.id,
-  serverId = serverId,
+  serverId = server.id,
   relativePath = this.name,
   size = this.size,
   chunkN = this.chunkN,
   chunkSize = this.chunkSize,
   thumbnailUri = null,
-  isDownloaded = isDownloaded,
+  downloadStatus = if (isDownloaded) DownloadStatus.Downloaded else DownloadStatus.None,
   uploadState = uploadState
 )
 

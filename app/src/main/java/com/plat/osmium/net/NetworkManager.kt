@@ -15,17 +15,23 @@ import com.plat.osmium.db.entity.FileChunk
 import com.plat.osmium.db.entity.Server
 import com.plat.osmium.db.entity.TransferDirection
 import com.plat.osmium.db.entity.TransferQueue
+import com.plat.osmium.utils.FileType
+import com.plat.osmium.utils.thumbnailName
+import com.plat.osmium.utils.type
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.util.Calendar
+import kotlin.coroutines.coroutineContext
 import kotlin.time.Duration.Companion.milliseconds
 
 @WorkerThread
 class NetworkManager {
     val tag: String = "NetworkManager"
+    private val ctx = OsmiumApplication.appInstance.applicationContext
 
     private var nRequests: Int = 0
     private val maxRequests: Int = 32
@@ -107,7 +113,7 @@ class NetworkManager {
             val fl = r.toFileList()
             if (fl != null)
                 for (file in fl) {
-                    val dbFile: File = file.toDatabaseEntity(server.id)
+                    val dbFile: File = file.toDatabaseEntity(server)
                     val chunks: List<FileChunk> = file.toDatabaseFileChunks()
 
                     databaseRepository.insertFile(dbFile)
@@ -156,15 +162,16 @@ class NetworkManager {
         if (chunks.isEmpty()) {
             val notDownloadedStrict = databaseRepository.fileChunksNotDownloadedStrict(value.fileId)
             if (notDownloadedStrict.isEmpty()) {
-                if (!fileEntry.isDownloaded)
+                if (fileEntry.downloadStatus == DownloadStatus.Downloading) {
                     file.finalize(server)
 
-                databaseRepository.deleteTransferQueueElement(
-                    TransferQueue(
-                        id = value.tqId, fileId = value.fileId, direction = value.direction
+                    databaseRepository.deleteTransferQueueElement(
+                        TransferQueue(
+                            id = value.tqId, fileId = value.fileId, direction = value.direction
+                        )
                     )
-                )
-                databaseRepository.updateFile(fileEntry.copy(isDownloaded = true))
+                    databaseRepository.updateFile(fileEntry.copy(downloadStatus = DownloadStatus.Downloaded))
+                }
             }
         }
     }
@@ -184,4 +191,41 @@ class NetworkManager {
                 handleUpload(value, externalScope)
         }
     }
+
+    private suspend fun scheduleThumbnailDownload(
+        server: Server,
+        file: File,
+        externalScope: CoroutineScope,
+        localF: java.io.File = java.io.File(ctx.cacheDir, file.thumbnailName())
+    ) {
+        while (nRequests >= maxRequests) delay(50.milliseconds)
+
+        suspendedRequest(
+            server,
+            externalScope,
+            "/thumbnails/${file.id}",
+            onError = {},
+            onResult = { d ->
+                localF.outputStream().use { it.write(d) }
+                val uri = localF.path
+                databaseRepository.updateFile(file.copy(thumbnailUri = uri))
+            }
+        )
+    }
+
+    suspend fun prepareThumbnails(
+        server: Server,
+        files: List<File>,
+        externalScope: CoroutineScope
+    ) {
+        for (f in files) {
+            if (f.thumbnailUri == null) {
+                scheduleThumbnailDownload(server, f, externalScope)
+            } else {
+                val localF = java.io.File(ctx.cacheDir, f.thumbnailName())
+                if (!localF.exists()) scheduleThumbnailDownload(server, f, externalScope, localF)
+            }
+        }
+    }
 }
+
