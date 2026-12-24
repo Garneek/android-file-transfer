@@ -15,9 +15,7 @@ import server.database as database
 import server.config as config
 import server.files as files
 import server.db_operations as dbops
-
-# TODO:
-# [ ] - ADD video/audio thumbnails via another endpoint
+from server.thumbnailer import start_thumbnail_thread
 
 logger = logging.getLogger(__name__)
 
@@ -36,6 +34,8 @@ def main():
 
     logging.basicConfig(filename=config.get_logging_path(), level=logging.INFO)
     logger.debug('Loaded config')
+    start_thumbnail_thread()
+
     files.find_new_files()
 
     run_app()
@@ -175,12 +175,9 @@ def create_app():
     @app.get('/thumbnails/<file_id>')
     @authenticate
     def get_thumbnail(file_id):
-        try:
-            result = files.get_thumbnail(file_id)
-            if result is None:
-                abort(404)
-            return result
-        except Exception as e:
-            abort(500)
+        result = files.get_thumbnail(file_id)
+        if result is None:
+            abort(404)
+        return result
 
     return app

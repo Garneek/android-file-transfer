@@ -69,29 +69,36 @@ def get_file_data_id(fid):
 
 
 def get_chunk_data(chunk_hash, downloaded = True) -> None|tuple[str, int, int, str]:
-	d = db.get_conn().cursor().execute(
-		"""SELECT file.name, chunk.offset, chunk.size, file.id FROM 
-			file INNER JOIN chunk ON file.id = chunk.fid
-			WHERE chunk.hash = ? AND chunk.is_downloaded = ?
-			""",
-		[chunk_hash, int(downloaded)]
-	).fetchone()
+	try:
+		d = db.get_conn().cursor().execute(
+			"""SELECT file.name, chunk.offset, chunk.size, file.id FROM 
+				file INNER JOIN chunk ON file.id = chunk.fid
+				WHERE chunk.hash = ? AND chunk.is_downloaded = ?
+				""",
+			[chunk_hash, int(downloaded)]
+		).fetchone()
 
-	return d
-
+		return d
+	except:
+		return None
 
 
 def add_file_data(data) -> int|None:
 	try:
 		json_data = json.loads(data)
 		fid = json_data["id"]
+		
+		conn = db.get_conn()
+
+		if (conn.cursor().execute("SELECT id FROM file WHERE id = ?", [fid]).fetchone() is not None):
+			return 409
+
 		name = json_data["name"]	
 		size = json_data["size"]	
 		chunk_n = json_data["chunk-n"]
 		chunk_size = json_data["chunk-size"]
 		chunks = json_data["chunks"]
 
-		conn = db.get_conn()
 
 		conn.cursor().execute(
 			"""INSERT INTO file 
@@ -116,9 +123,6 @@ def add_file_data(data) -> int|None:
 		files.reserve_file(name, size)
 
 		return None
-
-
-	except sqlite3.IntegrityError as e:
-		return 409
+	
 	except Exception as e:
 		return 400

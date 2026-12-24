@@ -1,3 +1,8 @@
+import logging
+import threading
+from time import sleep
+import shutil
+
 from server.config import get_config
 import base64
 import os
@@ -39,9 +44,9 @@ class VideoT:
     ext = pathlib.Path(path).suffix
     FFmpeg().input(path).option("t", "10").output(
         saveTo + ".mp4",
-        {"vf":"scale=480:-1", "b:v": "128k"},
+        {"vf":"scale=480:-2", "b:v": "128k"},
     ).execute()
-    pathlib.Path(saveTo + ".mp4").move(saveTo)
+    shutil.move(saveTo + ".mp4", saveTo)
 
 class AudioT:
   def __init__(self):
@@ -56,14 +61,49 @@ class AudioT:
         saveTo + ".opus",
         {"b:a": "128k"},
     ).execute()
-    pathlib.Path(saveTo + ".opus").move(saveTo)
-
+    shutil.move(saveTo + ".opus", saveTo)
 
 thumbnailers = [ImageT(), VideoT(), AudioT()]
 
-def thumbnail(thpath, fid):
+def thumbnail_internal(thpath, fid):
   ext = pathlib.Path(thpath).suffix
 
   for t in thumbnailers:
     if t.is_this(ext):
       t.thumbnail(thpath, f"{get_config()["thumbnail_path"]}/{fid}")
+
+thumbnail_queue = []
+
+def thumbnail_thread(): 
+  global thumbnail_queue
+  logging.info("Thumbnail thread started")
+  started = True
+  received = False
+  while True:
+    if (len(thumbnail_queue) > 0):
+      item = thumbnail_queue.pop()
+      try:
+        thumbnail_internal(item[0], item[1])
+      except:
+        pass
+
+      if not received:
+        received = True
+
+      l = len(thumbnail_queue)
+      if started and l % 10 == 0:
+        logging.info(f"Thumbnail queue has {l} items")
+
+    else:
+      if started and received:
+        started = False
+        logging.info("Finished thumbnailing files")
+      sleep(0.25)
+
+def thumbnail(thpath, fid):
+  global thumbnail_queue
+  thumbnail_queue.append((thpath, fid))
+
+def start_thumbnail_thread():
+  t = threading.Thread(target = thumbnail_thread)
+  t.start()

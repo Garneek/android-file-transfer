@@ -58,8 +58,10 @@ def register_new_file(path):
 		[common.get_current_date(), fid]
 	)
 	conn.commit()
-
-	thumbnailer.thumbnail(wdpath, fid)
+	try:
+		thumbnailer.thumbnail(wdpath, fid)
+	except:
+		pass
 
 def find_new_files():
 	path = config.get_config()["work_directory"]
@@ -95,7 +97,12 @@ def get_chunk_bytes(chunk_hash) -> bytes|None:
 def try_fill_file(chunk_hash: str, data: bytes) -> int|None:
 	d = db_operations.get_chunk_data(chunk_hash, downloaded=False)
 	if d is None:
-		return 404
+		d = db_operations.get_chunk_data(chunk_hash)
+		if d is None:
+			print("NO CHUNK")
+			return 404
+		else:
+			return None
 
 	fname, offset, _, fid = d
 	hs = base64.urlsafe_b64encode(
@@ -135,7 +142,10 @@ def try_fill_file(chunk_hash: str, data: bytes) -> int|None:
 		)
 		conn.commit()
 
-		thumbnailer.thumbnail(path, fid)
+		try:
+			thumbnailer.thumbnail(path, fid)
+		except:
+			pass
 
 	return None
 
@@ -151,6 +161,9 @@ def reserve_file(fname, size):
 def get_thumbnail(file_id):
 	path = f"{get_config()["thumbnail_path"]}/{file_id}"
 	data = None
-	with open(path, "rb") as f:
-		data = f.read()
+	try:
+		with open(path, "rb") as f:
+			data = f.read()
+	except:
+		pass
 	return data
