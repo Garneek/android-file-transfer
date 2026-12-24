@@ -179,7 +179,12 @@ class NetworkManager {
                             id = value.tqId, fileId = value.fileId, direction = value.direction
                         )
                     )
-                    databaseRepository.updateFile(fileEntry.copy(downloadStatus = DownloadStatus.Downloaded))
+                    databaseRepository.updateFile(
+                        fileEntry.copy(
+                            downloadStatus = DownloadStatus.Downloaded,
+                            onDevicePath = java.io.File(server.directory, fileEntry.relativePath).path
+                        )
+                    )
                 }
             }
         }

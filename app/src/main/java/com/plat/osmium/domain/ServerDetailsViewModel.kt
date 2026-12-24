@@ -15,6 +15,7 @@ import com.plat.osmium.db.entity.TransferQueue
 import com.plat.osmium.utils.FileType
 import com.plat.osmium.utils.NavInjections
 import com.plat.osmium.utils.ServerScreen
+import com.plat.osmium.utils.deleteOnDevice
 import com.plat.osmium.utils.type
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -159,11 +160,10 @@ class ServerDetailsViewModel(serverId: Int) : ViewModel() {
                         break
                     }
                     if (!mp.isPlaying) {
-                        if (filePlaying.value?.type() != FileType.Video){
+                        if (filePlaying.value?.type() != FileType.Video) {
                             _filePlaying.value = null
                             _playbackPosition.value = 0f
-                        }
-                        else
+                        } else
                             _paused.value = true
                         break
                     }
@@ -191,7 +191,11 @@ class ServerDetailsViewModel(serverId: Int) : ViewModel() {
         }
     }
 
-    fun removeFile(file: File) {}
+    fun removeFile(file: File) = viewModelScope.launch {
+        withContext(Dispatchers.IO) {
+            file.deleteOnDevice(repository)
+        }
+    }
 
     class Factory(private val serverId: Int) : ViewModelProvider.Factory {
         override fun <T : ViewModel> create(modelClass: Class<T>): T {
