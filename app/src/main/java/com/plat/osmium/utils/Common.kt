@@ -57,7 +57,10 @@ suspend fun com.plat.osmium.db.entity.File.addToQueue(repository: DatabaseReposi
     )
 }
 
-suspend fun List<com.plat.osmium.db.entity.File>.addToQueue(repository: DatabaseRepository) {
+suspend fun List<com.plat.osmium.db.entity.File>.addToQueue(
+    repository: DatabaseRepository,
+    deleteLocal: Boolean = false
+) {
     val fileChunks = map { v -> v.getChunks() }
     val files = mapIndexed { idx, f -> f.copy(chunkN = fileChunks[idx].size) }
     val allChunks =
@@ -69,7 +72,8 @@ suspend fun List<com.plat.osmium.db.entity.File>.addToQueue(repository: Database
         TransferQueue(
             0,
             f.id,
-            TransferDirection.Upload
+            TransferDirection.Upload,
+            deleteLocal
         )
     })
 }

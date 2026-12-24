@@ -58,10 +58,10 @@ class UploadViewModel(serverId: Int) : ViewModel() {
         _currentFiles.value -= file
     }
 
-    fun confirm(navBack: () -> Unit) = viewModelScope.launch {
+    fun confirm(navBack: () -> Unit, deleteLocal: Boolean = false) = viewModelScope.launch {
         _isLoading.value = true
         withContext(Dispatchers.IO) {
-            currentFiles.value.addToQueue(repository)
+            currentFiles.value.addToQueue(repository, deleteLocal)
         }
         _isLoading.value = false
         navBack()

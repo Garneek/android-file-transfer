@@ -90,4 +90,5 @@
     <string name="upload_header">Upload files</string>
     <string name="add_files">Add files</string>
     <string name="toggle_menu">Toggle Menu</string>
+    <string name="confirm_deleting">Confirm deleting local</string>
 </resources>

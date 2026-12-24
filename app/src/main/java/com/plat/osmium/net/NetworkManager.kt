@@ -18,6 +18,7 @@ import com.plat.osmium.db.entity.TransferQueue
 import com.plat.osmium.db.entity.UploadState
 import com.plat.osmium.db.entity.UploadStatus
 import com.plat.osmium.utils.data
+import com.plat.osmium.utils.deleteOnDevice
 import com.plat.osmium.utils.thumbnailName
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -176,13 +177,19 @@ class NetworkManager {
 
                     databaseRepository.deleteTransferQueueElement(
                         TransferQueue(
-                            id = value.tqId, fileId = value.fileId, direction = value.direction
+                            id = value.tqId,
+                            fileId = value.fileId,
+                            direction = value.direction,
+                            deleteAfter = value.deleteAfter
                         )
                     )
                     databaseRepository.updateFile(
                         fileEntry.copy(
                             downloadStatus = DownloadStatus.Downloaded,
-                            onDevicePath = java.io.File(server.directory, fileEntry.relativePath).path
+                            onDevicePath = java.io.File(
+                                server.directory,
+                                fileEntry.relativePath
+                            ).path
                         )
                     )
                 }
@@ -274,9 +281,12 @@ class NetworkManager {
                     TransferQueue(
                         value.tqId,
                         value.fileId,
-                        value.direction
+                        value.direction,
+                        value.deleteAfter,
                     )
                 )
+                if (value.deleteAfter)
+                    fileEntry.deleteOnDevice(databaseRepository)
             }
         }
 

@@ -216,19 +216,18 @@ private fun UploadFloatingActionButton(
         },
     ) {
         FloatingActionButtonMenuItem(
-            onClick = hapticClick {
-                viewModel.openFilePicker()
-                viewModel.setFabExpanded(false)
-            },
+            containerColor = MaterialTheme.colorScheme.errorContainer,
+            contentColor = MaterialTheme.colorScheme.onErrorContainer,
+            onClick = hapticClick { viewModel.confirm(navBack, true) },
             icon = {
                 Icon(
-                    painter = painterResource(R.drawable.icon_add),
+                    painter = painterResource(R.drawable.icon_up),
                     contentDescription = null,
                 )
             },
             text = {
                 Text(
-                    text = stringResource(R.string.add_files)
+                    text = stringResource(R.string.confirm_deleting)
                 )
             },
         )
@@ -243,6 +242,23 @@ private fun UploadFloatingActionButton(
             text = {
                 Text(
                     text = stringResource(R.string.confirm)
+                )
+            },
+        )
+        FloatingActionButtonMenuItem(
+            onClick = hapticClick {
+                viewModel.openFilePicker()
+                viewModel.setFabExpanded(false)
+            },
+            icon = {
+                Icon(
+                    painter = painterResource(R.drawable.icon_add),
+                    contentDescription = null,
+                )
+            },
+            text = {
+                Text(
+                    text = stringResource(R.string.add_files)
                 )
             },
         )

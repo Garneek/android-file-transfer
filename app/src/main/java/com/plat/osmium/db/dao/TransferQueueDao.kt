@@ -19,6 +19,7 @@ data class TransferQueueEntry(
     val serverPassword: String,
     val fileRelativePath: String,
     val transferIndex: Int,
+    val deleteAfter: Boolean
 )
 
 @Dao
@@ -44,7 +45,8 @@ interface TransferQueueDao {
             s.port as serverPort, 
             s.password as serverPassword, 
             f.relative_path as fileRelativePath,
-            f.transfer_index as transferIndex
+            f.transfer_index as transferIndex,
+            tq.delete_after as deleteAfter
             FROM transfer_queue AS tq
             JOIN file AS f ON f.id = tq.file_id
             JOIN server AS s ON f.server_id = s.id
