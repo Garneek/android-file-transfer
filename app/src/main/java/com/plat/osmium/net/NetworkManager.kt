@@ -33,6 +33,8 @@ class NetworkManager {
     val tag: String = "NetworkManager"
     private val ctx = OsmiumApplication.appInstance.applicationContext
 
+    private var requestingThumbnails: Boolean = false
+
     private var nRequests: Int = 0
     private val maxRequests: Int = 32
 
@@ -242,7 +244,7 @@ class NetworkManager {
                         break
                     }
                     databaseRepository.updateChunk(c.copy(uploadStatus = UploadStatus.Uploading))
-                    Log.d(tag, "Downloading chunk ${c.hash}")
+                    Log.d(tag, "Uploading chunk ${c.hash}")
 
                     val d: ByteArray
                     try {
@@ -318,7 +320,9 @@ class NetworkManager {
             server,
             externalScope,
             "/thumbnails/${file.id}",
-            onError = {},
+            onError = {
+                databaseRepository.updateFile(file.copy(noThumbnail = true))
+            },
             onResult = { d ->
                 localF.outputStream().use { it.write(d) }
                 val uri = localF.path
@@ -332,13 +336,24 @@ class NetworkManager {
         files: List<File>,
         externalScope: CoroutineScope
     ) {
-        for (f in files) {
-            if (f.thumbnailUri == null) {
-                scheduleThumbnailDownload(server, f, externalScope)
-            } else {
-                val localF = java.io.File(ctx.cacheDir, f.thumbnailName())
-                if (!localF.exists()) scheduleThumbnailDownload(server, f, externalScope, localF)
+        if (!requestingThumbnails) {
+            requestingThumbnails = true
+            for (f in files) {
+                if (!f.noThumbnail) {
+                    if (f.thumbnailUri == null) {
+                        scheduleThumbnailDownload(server, f, externalScope)
+                    } else {
+                        val localF = java.io.File(ctx.cacheDir, f.thumbnailName())
+                        if (!localF.exists()) scheduleThumbnailDownload(
+                            server,
+                            f,
+                            externalScope,
+                            localF
+                        )
+                    }
+                }
             }
+            requestingThumbnails = false
         }
     }
 }

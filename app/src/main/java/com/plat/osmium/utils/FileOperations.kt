@@ -90,8 +90,13 @@ suspend fun com.plat.osmium.db.entity.File.deleteOnDevice(repository: DatabaseRe
                 thumbnailUri = null,
             )
         )
-        for (c in chunks){
+        for (c in chunks) {
             repository.updateChunk(c.copy(downloadStatus = DownloadStatus.None))
         }
     }
+}
+
+fun getFilesInDirectory(path: String): List<File> {
+    val f = File(path)
+    return f.listFiles()?.asList()?.filter { x -> x.isFile } ?: listOf()
 }
