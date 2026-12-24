@@ -48,10 +48,10 @@ abstract class OsmiumDatabase : RoomDatabase() {
             connection.execSQL("UPDATE file_chunk SET download_status = 'None' WHERE download_status = 'Downloading'")
             connection.execSQL("UPDATE file_chunk SET upload_status = 'None' WHERE upload_status = 'Uploading'")
 
-            connection.execSQL("UPDATE file SET download_status = 'None'")
-            connection.execSQL("UPDATE file_chunk SET download_status = 'None'")
-
-            connection.execSQL("DELETE FROM file WHERE file.upload_state = 'None'")
+//            connection.execSQL("UPDATE file SET download_status = 'None'")
+//            connection.execSQL("UPDATE file_chunk SET download_status = 'None'")
+//
+//            connection.execSQL("DELETE FROM file")
           }
         }).build()
         INSTANCE = instance

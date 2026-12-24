@@ -24,8 +24,12 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.withContext
+import java.util.ArrayDeque
 import java.util.Calendar
+import java.util.Queue
+import kotlin.math.max
 import kotlin.time.Duration.Companion.milliseconds
 
 @WorkerThread
@@ -38,23 +42,43 @@ class NetworkManager {
     private var nRequests: Int = 0
     private val maxRequests: Int = 32
 
+    private var cancelledId: Int = -2
+
     val queue: RequestQueue =
         RequestQueueManager.getInstance(OsmiumApplication.appInstance.applicationContext).requestQueue
     val databaseRepository: DatabaseRepository = OsmiumApplication.appInstance.databaseRepository
 
-    fun suspendedRequest(
+    private data class TimedPacketStatistic(
+        val size: Long,
+        val direction: TransferDirection,
+        val timestamp: Long = Calendar.getInstance().time.time,
+    )
+
+    private val timedPackets: Queue<TimedPacketStatistic> = ArrayDeque()
+    private val queueLock: Mutex = Mutex()
+
+    suspend fun suspendedRequest(
         server: Server,
         externalScope: CoroutineScope,
         path: String = "",
         method: Int = Method.GET,
         body: ByteArray = byteArrayOf(),
         isJson: Boolean = false,
+        transferQueueId: Int = -1,
         onError: suspend (VolleyError) -> Unit,
         onResult: suspend (ByteArray) -> Unit,
     ) {
+        if (transferQueueId == cancelledId) return
+
         Log.i(tag, "Request to: ${server.host}:${server.port}${path} method: $method")
 
         val url = "http://${server.host}:${server.port}$path"
+
+        if (body.size > 50) {
+            queueLock.lock()
+            timedPackets += TimedPacketStatistic(body.size.toLong(), TransferDirection.Upload)
+            queueLock.unlock()
+        }
 
         val req = ProtectedRequest(
             method,
@@ -64,7 +88,16 @@ class NetworkManager {
                 externalScope.launch {
                     withContext(Dispatchers.IO) {
                         onResult(r)
-                        nRequests--
+                        nRequests = max(0, nRequests - 1)
+
+                        if (r.size > 50) {
+                            queueLock.lock()
+                            timedPackets += TimedPacketStatistic(
+                                r.size.toLong(),
+                                TransferDirection.Download
+                            )
+                            queueLock.unlock()
+                        }
                     }
                 }
             },
@@ -72,19 +105,21 @@ class NetworkManager {
                 externalScope.launch {
                     withContext(Dispatchers.IO) {
                         onError(e)
-                        nRequests--
+                        nRequests = max(0, nRequests - 1)
                     }
                 }
             },
             body,
             isJson
-        )
+        ).apply {
+            tag = transferQueueId
+        }
 
         nRequests++
         queue.add(req)
     }
 
-    fun pingServer(server: Server, externalScope: CoroutineScope) {
+    suspend fun pingServer(server: Server, externalScope: CoroutineScope) {
         suspendedRequest(
             server, externalScope,
             onError = { e ->
@@ -116,16 +151,18 @@ class NetworkManager {
         }
     }
 
-    fun getFileData(server: Server, externalScope: CoroutineScope) {
+    suspend fun getFileData(server: Server, externalScope: CoroutineScope) {
         suspendedRequest(server, externalScope, path = "/files", onError = {}, onResult = { r ->
             val fl = r.toFileList()
             if (fl != null)
                 for (file in fl) {
                     val dbFile: File = file.toDatabaseEntity(server)
                     val chunks: List<FileChunk> = file.toDatabaseFileChunks()
-
-                    databaseRepository.insertFile(dbFile)
-                    databaseRepository.insertChunks(chunks)
+                    try {
+                        databaseRepository.insertFile(dbFile)
+                        databaseRepository.insertChunks(chunks)
+                    } catch (e: Exception) {
+                    }
                 }
         })
     }
@@ -162,6 +199,7 @@ class NetworkManager {
                 server = server,
                 externalScope = externalScope,
                 path = "/files/${chunk.hash}",
+                transferQueueId = value.tqId,
                 onError = {
                     delay(500.milliseconds)
                     setStatus(DownloadStatus.None)
@@ -227,6 +265,7 @@ class NetworkManager {
                     Method.POST,
                     packet.toByteArray(),
                     true,
+                    transferQueueId = value.tqId,
                     { e ->
                         if (e.networkResponse.statusCode == 409) markMetadataUploaded()
                         else {
@@ -265,6 +304,7 @@ class NetworkManager {
                         Method.POST,
                         d,
                         false,
+                        transferQueueId = value.tqId,
                         {
                             delay(500.milliseconds)
                             databaseRepository.updateChunk(c.copy(uploadStatus = UploadStatus.None))
@@ -356,5 +396,41 @@ class NetworkManager {
             requestingThumbnails = false
         }
     }
+
+    data class SpeedStatistics(val upload: Float, val download: Float)
+
+    suspend fun getTransferSpeed(): SpeedStatistics {
+        val window = 15
+
+        queueLock.lock()
+        val now = Calendar.getInstance().time.time
+        while (now - (timedPackets.peek()?.timestamp ?: now) >= window * 1000)
+            timedPackets.poll()
+
+        val pair = timedPackets.fold(Pair(0L, 0L)) { pair, packet ->
+            when (packet.direction) {
+                TransferDirection.Upload -> Pair(pair.first + packet.size, pair.second)
+                TransferDirection.Download -> Pair(pair.first, pair.second + packet.size)
+            }
+        }
+        queueLock.unlock()
+
+        return SpeedStatistics(
+            pair.first.toFloat() / window.toFloat(),
+            pair.second.toFloat() / window.toFloat()
+        )
+    }
+
+    fun cancelRequests(tqId: Int) {
+        cancelledId = tqId
+        queue.cancelAll { r -> r.tag.equals(tqId) }
+        nRequests = 0
+    }
+
+    suspend fun fileDataFromAllServers(externalScope: CoroutineScope){
+        val servers = databaseRepository.getAllServers()
+        servers.forEach { x -> getFileData(x, externalScope) }
+    }
+
 }
 

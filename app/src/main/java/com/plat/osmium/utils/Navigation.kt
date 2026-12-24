@@ -18,6 +18,8 @@ data class ServerSettingsScreen(val id: Int)
 data class UploadScreen(val id: Int)
 
 @Serializable
+object TransferScreen
+@Serializable
 object UserSettingsScreen
 
 @Serializable
@@ -43,7 +45,8 @@ fun unitNavInjection(from: Any, nav: () -> Unit): () -> Unit = {
 
 fun Any.navbarIndex() =
     when (this) {
-        is OtherScreen -> 1
+        is TransferScreen -> 1
         is UserSettingsScreen -> 2
+        is OtherScreen -> 3
         else -> 0
     }

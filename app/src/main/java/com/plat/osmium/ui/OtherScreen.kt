@@ -1,10 +1,7 @@
 package com.plat.osmium.ui
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -15,7 +12,6 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 import com.plat.osmium.R
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -43,11 +39,6 @@ class OtherScreenVM : ViewModel() {
     val t: MutableStateFlow<String> = MutableStateFlow("")
     val tq: Flow<List<TransferQueue>> = repository.transferQueue
 
-    fun ps() = viewModelScope.launch {
-        val filesTmp = repository.filesFromServer(1)
-        repository.addToTransferQueue(TransferQueue(0, filesTmp[0].id, TransferDirection.Download))
-    }
-
     fun download(file: File) = viewModelScope.launch {
         repository.addToTransferQueue(TransferQueue(0, file.id, TransferDirection.Download))
     }
@@ -60,6 +51,12 @@ class OtherScreenVM : ViewModel() {
 
     fun dropAll() = viewModelScope.launch {
         withContext(Dispatchers.IO) {
+            val tqDao = OsmiumApplication.appInstance.database.transferQueueDao()
+            val tq = tqDao.getAllNow()
+            for (t in tq){
+                tqDao.delete(t)
+            }
+
             val fdao = OsmiumApplication.appInstance.database.fileDao()
             val files = fdao.getAllNow()
             for (f in files){
@@ -87,7 +84,6 @@ fun OtherScreen(
     val servers = vm.servers.collectAsState(null).value
     val t = vm.t.collectAsState().value
 
-    val files = vm.files.collectAsState(listOf()).value
     val tq = vm.tq.collectAsState(listOf()).value
 
     Scaffold(
@@ -122,29 +118,10 @@ fun OtherScreen(
                 TextButton(
                     onClick = {
                         if (servers != null)
-                            vm.ps()
-                    }
-                ) {
-                    Text("AddTQ")
-                }
-            }
-            item {
-                TextButton(
-                    onClick = {
-                        if (servers != null)
                             vm.getFiles(servers[0])
                     }
                 ) {
                     Text("get files")
-                }
-            }
-            items(files.size) { idx ->
-                Row(horizontalArrangement = Arrangement.SpaceBetween) {
-                    Text(
-                        "${files[idx].id} - ${files[idx].relativePath}",
-                        modifier = Modifier.width(300.dp),
-                        maxLines = 1
-                    )
                 }
             }
             items(tq.size) { idx ->

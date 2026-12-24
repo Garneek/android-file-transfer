@@ -21,10 +21,10 @@ import kotlin.time.Duration.Companion.seconds
 // TODO:
 // Password input switching keyboard when toggling visibility
 // Nav animations
-// flow to sf
-// Textfieldstate
 // File picker vm error, selectMode
-// ServerDetailsViewModel.removeFile()
+
+// when loading directory failing to call close
+
 
 class OsmiumApplication : Application(), SingletonImageLoader.Factory {
     val database by lazy { OsmiumDatabase.getDatabase(applicationContext) }
@@ -66,6 +66,13 @@ class OsmiumApplication : Application(), SingletonImageLoader.Factory {
                 while (true) {
                     networkManager.pingServers(this)
                     delay(45.seconds)
+                }
+            }
+
+            launch{
+                while(true){
+                    networkManager.fileDataFromAllServers(this)
+                    delay(15.seconds)
                 }
             }
 

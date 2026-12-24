@@ -1,6 +1,7 @@
 package com.plat.osmium.utils
 
 import android.os.Environment
+import com.plat.osmium.OsmiumApplication
 import com.plat.osmium.db.DatabaseRepository
 import com.plat.osmium.db.entity.DownloadStatus
 import com.plat.osmium.db.entity.FileChunk
@@ -94,6 +95,12 @@ suspend fun com.plat.osmium.db.entity.File.deleteOnDevice(repository: DatabaseRe
             repository.updateChunk(c.copy(downloadStatus = DownloadStatus.None))
         }
     }
+}
+
+fun com.plat.osmium.db.entity.File.deleteCached() {
+    val ctx = OsmiumApplication.appInstance.applicationContext
+    val f = File(ctx.filesDir.path, id)
+    f.delete()
 }
 
 fun getFilesInDirectory(path: String): List<File> {

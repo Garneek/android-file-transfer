@@ -1,7 +1,6 @@
 package com.plat.osmium
 
 import android.media.MediaPlayer
-import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -10,7 +9,6 @@ import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.runtime.Composable
 import androidx.lifecycle.viewmodel.compose.viewModel
-import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -25,6 +23,7 @@ import com.plat.osmium.ui.ManageServerScreen
 import com.plat.osmium.ui.OtherScreen
 import com.plat.osmium.ui.ServerView
 import com.plat.osmium.ui.ServersListScreen
+import com.plat.osmium.ui.TransferScreen
 import com.plat.osmium.ui.UploadScreen
 import com.plat.osmium.ui.UserSettingsScreen
 import com.plat.osmium.ui.components.OsmiumBottomNavbar
@@ -34,6 +33,7 @@ import com.plat.osmium.utils.MainScreen
 import com.plat.osmium.utils.OtherScreen
 import com.plat.osmium.utils.ServerScreen
 import com.plat.osmium.utils.ServerSettingsScreen
+import com.plat.osmium.utils.TransferScreen
 import com.plat.osmium.utils.UploadScreen
 import com.plat.osmium.utils.UserSettingsScreen
 import com.plat.osmium.utils.navInjection
@@ -76,9 +76,10 @@ class MainActivity : ComponentActivity() {
 
 
     override fun onStop() {
-        dropMediaPlayer()
-
         super.onStop()
+
+        dropMediaPlayer()
+        OsmiumApplication.appInstance.networkManager.queue.cancelAll { true }
     }
 
     companion object {
@@ -111,8 +112,9 @@ private fun OsmiumApp(navController: NavHostController = rememberNavController()
                     while (navController.previousBackStackEntry != null)
                         navController.popBackStack()
                 },
-                unitNavInjection(from) { navController.navigate(OtherScreen) },
-                unitNavInjection(from) { navController.navigate(UserSettingsScreen) }
+                unitNavInjection(from) { navController.navigate(TransferScreen) },
+                unitNavInjection(from) { navController.navigate(UserSettingsScreen) },
+//                navDebug = unitNavInjection(from) { navController.navigate(OtherScreen) }
             )
         }
 
@@ -198,6 +200,14 @@ private fun OsmiumApp(navController: NavHostController = rememberNavController()
                 navBack = navBack(OtherScreen),
                 canNavBack = canNavBack(),
                 bottomNavbar = { BottomNavbar(OtherScreen) }
+            )
+        }
+
+        composable<TransferScreen> {
+            TransferScreen(
+                navBack = navBack(TransferScreen),
+                canNavBack = canNavBack(),
+                bottomNavbar = { BottomNavbar(TransferScreen) }
             )
         }
     }

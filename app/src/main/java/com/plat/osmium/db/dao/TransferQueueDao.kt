@@ -5,8 +5,10 @@ import androidx.room3.Delete
 import androidx.room3.Insert
 import androidx.room3.Query
 import androidx.room3.Update
+import com.plat.osmium.db.entity.DownloadStatus
 import com.plat.osmium.db.entity.TransferDirection
 import com.plat.osmium.db.entity.TransferQueue
+import com.plat.osmium.db.entity.UploadState
 import kotlinx.coroutines.flow.Flow
 
 data class TransferQueueEntry(
@@ -22,8 +24,42 @@ data class TransferQueueEntry(
     val deleteAfter: Boolean
 )
 
+data class TransferQueueVisualisationEntry(
+    val id: Int,
+    val direction: TransferDirection,
+    val serverName: String,
+    val size: Long,
+    val sizeDownloaded: Long,
+    val downloadStatus: DownloadStatus,
+    val uploadState: UploadState,
+    val relativePath: String,
+    val isOnline: Boolean,
+    val fileId: String
+)
+
 @Dao
 interface TransferQueueDao {
+    @Query("""
+        SELECT tq.id as id,
+            tq.direction as direction,
+            s.name as serverName,
+            f.file_size as size,
+            f.chunk_size * IFNULL(COUNT(c.hash), 0) as sizeDownloaded,
+            f.download_status as downloadStatus,
+            f.upload_state as uploadState,
+            f.relative_path as relativePath,
+            ((strftime('%s', 'now') * 1000) - s.last_ping < 60000) as isOnline,
+            f.id as fileId
+        FROM transfer_queue AS tq
+            JOIN file AS f ON f.id = tq.file_id
+            JOIN server AS s ON f.server_id = s.id
+            LEFT JOIN file_chunk AS c ON c.file_id = f.id AND (
+                (tq.direction = 'Upload' AND c.upload_status = 'Uploaded') OR
+                (tq.direction = 'Download' AND c.download_status = 'Downloaded'))
+        GROUP BY tq.id
+        ORDER BY tq.id ASC
+    """)
+    fun getVisualisationList(): Flow<List<TransferQueueVisualisationEntry>>
     @Query("SELECT * FROM transfer_queue ORDER BY id ASC LIMIT 1")
     fun getFirst(): Flow<TransferQueue?>
 
@@ -54,6 +90,8 @@ interface TransferQueueDao {
             ORDER BY tq.id ASC LIMIT 1
     """)
     fun getFirstAvailable(): Flow<TransferQueueEntry?>
+
+
 
     @Update
     suspend fun update(transferQueue: TransferQueue)
