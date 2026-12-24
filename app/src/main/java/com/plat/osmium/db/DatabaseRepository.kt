@@ -63,6 +63,8 @@ class DatabaseRepository(
 
   suspend fun fileById(fileId: String) = fileDao.byId(fileId)
   suspend fun updateFile(file: File) = fileDao.update(file)
+  suspend fun deleteFile(file: File) = fileDao.delete(file)
+
 
   suspend fun fileChunksNotDownloadedStrict(fileId: String) = fileChunkDao.byFileIdNotDownloadedStrict(fileId)
 }

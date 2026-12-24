@@ -15,17 +15,16 @@ import com.plat.osmium.db.entity.FileChunk
 import com.plat.osmium.db.entity.Server
 import com.plat.osmium.db.entity.TransferDirection
 import com.plat.osmium.db.entity.TransferQueue
-import com.plat.osmium.utils.FileType
+import com.plat.osmium.db.entity.UploadState
+import com.plat.osmium.db.entity.UploadStatus
+import com.plat.osmium.utils.data
 import com.plat.osmium.utils.thumbnailName
-import com.plat.osmium.utils.type
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.util.Calendar
-import kotlin.coroutines.coroutineContext
 import kotlin.time.Duration.Companion.milliseconds
 
 @WorkerThread
@@ -45,12 +44,15 @@ class NetworkManager {
         externalScope: CoroutineScope,
         path: String = "",
         method: Int = Method.GET,
+        body: ByteArray = byteArrayOf(),
+        isJson: Boolean = false,
         onError: suspend (VolleyError) -> Unit,
         onResult: suspend (ByteArray) -> Unit,
     ) {
         Log.i(tag, "Request to: ${server.host}:${server.port}${path} method: $method")
 
         val url = "http://${server.host}:${server.port}$path"
+
         val req = ProtectedRequest(
             method,
             url,
@@ -70,8 +72,11 @@ class NetworkManager {
                         nRequests--
                     }
                 }
-            }
+            },
+            body,
+            isJson
         )
+
         nRequests++
         queue.add(req)
     }
@@ -122,6 +127,12 @@ class NetworkManager {
         })
     }
 
+    private suspend fun updateTi(file: File) {
+        databaseRepository.updateFile(
+            file.copy(transferIndex = file.transferIndex + 1)
+        )
+    }
+
     suspend fun handleDownload(value: TransferQueueEntry, externalScope: CoroutineScope) {
         val server = databaseRepository.serverById(value.serverId) ?: return
         val fileEntry = databaseRepository.fileById(value.fileId) ?: return
@@ -133,9 +144,7 @@ class NetworkManager {
                 databaseRepository.updateChunk(
                     chunk.copy(downloadStatus = downloadStatus)
                 )
-                databaseRepository.updateFile(
-                    fileEntry.copy(transferIndex = fileEntry.transferIndex + 1)
-                )
+                updateTi(fileEntry)
             }
             if (nRequests >= maxRequests) {
                 Log.d(tag, "Max requests reached $nRequests/$maxRequests")
@@ -176,7 +185,97 @@ class NetworkManager {
         }
     }
 
-    suspend fun handleUpload(value: TransferQueueEntry, externalScope: CoroutineScope) {}
+    suspend fun handleUpload(value: TransferQueueEntry, externalScope: CoroutineScope) {
+        val server = databaseRepository.serverById(value.serverId) ?: return
+        val fileEntry = databaseRepository.fileById(value.fileId) ?: return
+        val chunks: List<FileChunk> = databaseRepository.fileChunks(value.fileId)
+
+        when (fileEntry.uploadState) {
+            UploadState.None -> {
+                val packet = fileEntry.toPacket(chunks)
+                while (nRequests >= maxRequests)
+                    delay(50.milliseconds)
+
+                suspend fun markMetadataUploaded() {
+                    databaseRepository.updateFile(
+                        fileEntry.copy(
+                            transferIndex = fileEntry.transferIndex + 1,
+                            uploadState = UploadState.MetadataUploaded
+                        )
+                    )
+                    Log.i(tag, "Metadata uploaded for file ${fileEntry.id}")
+                }
+
+                suspendedRequest(
+                    server,
+                    externalScope,
+                    "/file",
+                    Method.POST,
+                    packet.toByteArray(),
+                    true,
+                    { e ->
+                        if (e.networkResponse.statusCode == 409) markMetadataUploaded()
+                        else {
+                            delay(500.milliseconds)
+                            updateTi(fileEntry)
+                        }
+                    }, { markMetadataUploaded() })
+
+            }
+
+            UploadState.MetadataUploaded -> {
+                for (c in chunks.filter { x -> x.uploadStatus == UploadStatus.None }) {
+                    if (nRequests >= maxRequests) {
+                        Log.d(tag, "Max requests reached $nRequests/$maxRequests")
+                        break
+                    }
+                    databaseRepository.updateChunk(c.copy(uploadStatus = UploadStatus.Uploading))
+                    Log.d(tag, "Downloading chunk ${c.hash}")
+
+                    val d: ByteArray
+                    try {
+                        d = c.data(fileEntry)
+                    } catch (e: Exception) {
+                        Log.e(
+                            tag,
+                            "Exception while loading file data e: ${e.message}. Deleting the file data"
+                        )
+                        databaseRepository.deleteFile(fileEntry)
+                        return
+                    }
+
+                    suspendedRequest(
+                        server,
+                        externalScope,
+                        "/files/${c.hash}",
+                        Method.POST,
+                        d,
+                        false,
+                        {
+                            delay(500.milliseconds)
+                            databaseRepository.updateChunk(c.copy(uploadStatus = UploadStatus.None))
+                            updateTi(fileEntry)
+                        }, {
+                            databaseRepository.updateChunk(c.copy(uploadStatus = UploadStatus.Uploaded))
+                            updateTi(fileEntry)
+                        })
+                }
+                if (chunks.all { x -> x.uploadStatus == UploadStatus.Uploaded })
+                    databaseRepository.updateFile(fileEntry.copy(uploadState = UploadState.Uploaded))
+            }
+
+            UploadState.Uploaded -> {
+                databaseRepository.deleteTransferQueueElement(
+                    TransferQueue(
+                        value.tqId,
+                        value.fileId,
+                        value.direction
+                    )
+                )
+            }
+        }
+
+    }
 
     suspend fun handleTransferQueueEvent(
         value: TransferQueueEntry?,

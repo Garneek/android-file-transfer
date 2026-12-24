@@ -1,4 +1,5 @@
 import json
+import sqlite3
 
 from server import common, files
 import server.database as db
@@ -117,6 +118,7 @@ def add_file_data(data) -> int|None:
 		return None
 
 
+	except sqlite3.IntegrityError as e:
+		return 409
 	except Exception as e:
-		# print(e)
 		return 400

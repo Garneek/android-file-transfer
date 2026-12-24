@@ -5,15 +5,10 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.plat.osmium.OsmiumApplication
 import com.plat.osmium.db.DatabaseRepository
-import com.plat.osmium.db.entity.DownloadStatus
 import com.plat.osmium.db.entity.File
-import com.plat.osmium.db.entity.FileChunk
 import com.plat.osmium.db.entity.Server
-import com.plat.osmium.db.entity.TransferDirection
-import com.plat.osmium.db.entity.TransferQueue
-import com.plat.osmium.db.entity.UploadState
-import com.plat.osmium.utils.getChunks
-import com.plat.osmium.utils.randomString
+import com.plat.osmium.utils.addToQueue
+import com.plat.osmium.utils.toDatabaseEntries
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -55,21 +50,7 @@ class UploadViewModel(serverId: Int) : ViewModel() {
 
     fun addFiles(files: List<java.io.File>, server: Server) = viewModelScope.launch {
         withContext(Dispatchers.IO) {
-            _currentFiles.value += files.map { f ->
-                File(
-                    randomString(),
-                    server.id,
-                    relativePath = f.name,
-                    size = getFileSize(f),
-                    chunkN = 0,
-                    chunkSize = 524288,
-                    thumbnailUri = f.path,
-                    downloadStatus = DownloadStatus.Downloaded,
-                    uploadState = UploadState.None,
-                    transferIndex = 0,
-                    onDevicePath = f.path
-                )
-            }
+            _currentFiles.value += files.toDatabaseEntries(server)
         }
     }
 
@@ -80,21 +61,7 @@ class UploadViewModel(serverId: Int) : ViewModel() {
     fun confirm(navBack: () -> Unit) = viewModelScope.launch {
         _isLoading.value = true
         withContext(Dispatchers.IO) {
-            var files = currentFiles.value
-            val fileChunks = files.map { v -> v.getChunks() }
-            files = files.mapIndexed { idx, f -> f.copy(chunkN = fileChunks[idx].size) }
-            val allChunks =
-                fileChunks.fold<List<FileChunk>, List<FileChunk>>(listOf()) { l, v -> l + v }
-
-            repository.insertFiles(files)
-            repository.insertChunks(allChunks)
-            repository.addToTransferQueue(files.map { f ->
-                TransferQueue(
-                    0,
-                    f.id,
-                    TransferDirection.Upload
-                )
-            })
+            currentFiles.value.addToQueue(repository)
         }
         _isLoading.value = false
         navBack()

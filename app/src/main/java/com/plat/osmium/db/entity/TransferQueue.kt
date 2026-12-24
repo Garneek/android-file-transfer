@@ -24,4 +24,5 @@ data class TransferQueue(
     @PrimaryKey(autoGenerate = true) val id: Int,
     @ColumnInfo(name = "file_id") val fileId: String,
     @ColumnInfo(name = "direction") val direction: TransferDirection,
+    @ColumnInfo(name = "delete_after") val deleteAfter: Boolean = false,
 )

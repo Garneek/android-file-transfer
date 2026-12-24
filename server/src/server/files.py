@@ -135,7 +135,7 @@ def try_fill_file(chunk_hash: str, data: bytes) -> int|None:
 		)
 		conn.commit()
 
-	thumbnailer.thumbnail(path, fid)
+		thumbnailer.thumbnail(path, fid)
 
 	return None
 

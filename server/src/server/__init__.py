@@ -60,8 +60,10 @@ def authenticate(view):
             nonce = request.headers.get("RandomString")
             
             if signature is None or nonce is None:
+                logging.info("No signature")
                 abort(401)
             if nonce is None or nonce in nonces:
+                logging.info("Nonce none or repeated")
                 abort(401)
             nonces.append(nonce)
 
@@ -73,6 +75,7 @@ def authenticate(view):
             digest = base64.urlsafe_b64encode(sha512(data).digest())
 
             if signature != digest.decode("utf-8"):
+                logging.info("Incorrect signature")
                 abort(401)
 
 
@@ -143,28 +146,20 @@ def create_app():
                 return abort(500)
         else:
             data = request.data
-            try:
-                result = files.try_fill_file(chunk_hash, data)
-                if result is not None:
-                    abort(result)
-            except Exception as e:
-                print(e)
-                abort(500)
+            result = files.try_fill_file(chunk_hash, data)
+            if result is not None:
+                abort(result)
 
         return ""
 
     @app.post('/file')
     @authenticate
     def post_file():
-        try:
-            data = request.get_data()
-            result = dbops.add_file_data(data)
-            if result is not None:
-                abort(result)
-            return ""
-        except Exception as e:
-            # print(e)
-            abort(500)
+        data = request.get_data()
+        result = dbops.add_file_data(data)
+        if result is not None:
+            abort(result)
+        return ""
 
     @app.get('/file/<file_id>')
     @authenticate
